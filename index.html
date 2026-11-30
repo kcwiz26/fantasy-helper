@@ -58,6 +58,14 @@ th.sort{cursor:pointer;user-select:none}th.sort:hover,th.sort.on{color:var(--acc
 .m{color:var(--mut);font-size:13px}.g{color:var(--acc);font-weight:700}.b{color:var(--bad)}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
 .big{font:600 15px var(--disp);color:var(--acc)}
+td.proj{cursor:help;font-weight:600;text-decoration:underline dotted;text-underline-offset:3px}
+#tip{position:fixed;z-index:50;display:none;width:min(390px,92vw);background:#10321d;color:#f2f7f3;border:1px solid rgba(255,255,255,.18);padding:12px 14px;border-radius:12px;font-size:12.5px;line-height:1.4;box-shadow:0 8px 28px rgba(0,0,0,.35);pointer-events:none}
+#tip b{font:600 15px var(--disp);letter-spacing:.4px;display:block;margin-bottom:6px}
+#tip .tr{display:grid;grid-template-columns:1.5fr .7fr 1.1fr 1fr .6fr;gap:6px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+#tip .tr span:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+#tip .th{font:600 11px var(--disp);letter-spacing:.8px;text-transform:uppercase;color:#a9c7b3}
+#tip .tot{font-weight:700;border-bottom:0;color:#f4d77a}
+#tip .note{margin-top:8px;color:#b9d0c1;font-size:11.5px}
 @media(max-width:640px){main{padding:12px}.hd{padding:12px}h1{font-size:22px}
 table{min-width:680px}th,td{padding:6px 5px}
 td:first-child,th:first-child{white-space:normal;width:118px;min-width:118px;max-width:118px;line-height:1.25;font-size:13.5px}
@@ -70,6 +78,7 @@ td:first-child .m{display:block}td:first-child .pos{margin-right:5px}
 <main>
 <div id="upd" style="margin-bottom:8px"></div><nav id="nav"></nav><div id="view"></div>
 </main>
+<div id="tip" role="tooltip"></div>
 <script>
 const $=s=>document.querySelector(s), POS=['QB','RB','WR','TE'];
 const API='https://api.sleeper.app/v1';
@@ -221,19 +230,27 @@ async function fetchLines(){
     const mk='player_pass_yds,player_pass_tds,player_rush_yds,player_receptions,player_reception_yds,player_anytime_td';
     const map={player_pass_yds:'passYds',player_pass_tds:'passTds',player_rush_yds:'rushYds',player_receptions:'rec',player_reception_yds:'recYds'};
     const acc={};let left='?';
+    const imp=pr=>pr<0?-pr/(-pr+100):100/(pr+100);
+    const add=(k,f,v)=>{const a=acc[k]=acc[k]||{};(a[f]=a[f]||[]).push(v)};
     await Promise.all(ev.map(async e=>{
       const r=await fetch(`${base}/events/${e.id}/odds?apiKey=${key}&regions=us&markets=${mk}&oddsFormat=american`);
       left=r.headers.get('x-requests-remaining')??left;
       if(!r.ok)return;const d=await r.json();
       for(const b of d.bookmakers||[])for(const m of b.markets){
-        for(const o of m.outcomes){
-          const k=nk(o.description);if(!k)continue;const a=acc[k]=acc[k]||{};
-          if(m.key=='player_anytime_td'){
-            if(o.name=='Yes'||o.name=='Over'){const pr=o.price,p=pr<0?-pr/(-pr+100):100/(pr+100);(a.atd=a.atd||[]).push(p)}
-          }else if(o.name=='Over'){(a[map[m.key]]=a[map[m.key]]||[]).push(o.point)}}}
+        const f=map[m.key]||'atd',g={};
+        for(const o of m.outcomes){const k=nk(o.description);if(!k)continue;const x=g[k]=g[k]||{};
+          if(f=='atd'){if(o.name=='Yes'||o.name=='Over')x.y=o.price;else if(o.name=='No'||o.name=='Under')x.n=o.price}
+          else if(o.name=='Over'){x.pt=o.point;x.o=o.price}else if(o.name=='Under')x.u=o.price}
+        for(const k in g){const x=g[k];
+          if(f=='atd'){if(x.y!=null)add(k,f,{p:x.n!=null?imp(x.y)/(imp(x.y)+imp(x.n)):imp(x.y),dv:x.n!=null})}
+          else if(x.pt!=null&&x.o!=null)add(k,f,{pt:x.pt,p:x.u!=null?imp(x.o)/(imp(x.o)+imp(x.u)):imp(x.o)})}}
     }));
     const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;S.lines={};
-    for(const k in acc){const o={};for(const f in acc[k])o[f]=f=='atd'?-Math.log(1-Math.min(.95,avg(acc[k][f]))):avg(acc[k][f]);S.lines[k]=o}
+    for(const k in acc){const o={};for(const f in acc[k]){let L=acc[k][f];
+      if(f=='atd'){const p=avg(L.map(x=>x.p));o[f]={p,n:L.length,dv:L.every(x=>x.dv),e:-Math.log(1-Math.min(.95,p))}}
+      else{const c={};L.forEach(x=>c[x.pt]=(c[x.pt]||0)+1);const pt=+Object.keys(c).sort((x,y)=>c[y]-c[x])[0];
+        L=L.filter(x=>x.pt==pt);o[f]=expect(f,pt,avg(L.map(x=>x.p)),L.length)}}
+      S.lines[k]=o}
     S.upd.lines=new Date().toISOString();S.oddsLeft=left;save();auto();
     out.textContent=`Loaded lines for ${Object.keys(S.lines).length} players from ${ev.length} games. Credits left: ${left}`;
   }catch(e){out.textContent='Error: '+e.message+' (check your key)'}
@@ -245,9 +262,21 @@ const fpv=(id,w)=>S.ranks[w?'fpW':'fpR']?.[P[id].k];
 const ffv=(id,w)=>{const x=S.ranks[w?'ffW':'ffR']?.[P[id].k];return x==null?null:typeof x=='number'?{c:x}:x};
 const rk=(id,w)=>{const a=[fpv(id,w),ffv(id,w)?.c].filter(x=>x);return a.length?a.reduce((x,y)=>x+y)/a.length:null};
 const rankPts=(id,w)=>{const x=rk(id,w);return x==null?null:Math.max(1,BASE[P[id].pos]-SLOPE[P[id].pos]*(x-1))};
-function proj(id,sc){const s=S.lines[P[id].k];if(!s)return null;const pos=P[id].pos,g=k=>sc[k]||0;
-  const td=(s.atd||0)*((pos=='QB'||pos=='RB')?(sc.rush_td??6):(sc.rec_td??6));
-  return (s.passYds||0)*g('pass_yd')+(s.passTds||0)*(sc.pass_td??4)+(s.rushYds||0)*g('rush_yd')+(s.rec||0)*g('rec')+(s.recYds||0)*g('rec_yd')+td}
+const SD={passYds:.24,rushYds:.45,recYds:.45};
+function zinv(p){p=Math.min(.97,Math.max(.03,p));const q=p<.5?p:1-p,t=Math.sqrt(-2*Math.log(q)),z=t-(2.515517+.802853*t+.010328*t*t)/(1+1.432788*t+.189269*t*t+.001308*t*t*t);return p<.5?-z:z}
+function pois(l,p){const kk=Math.floor(l)+1;let lo=.01,hi=Math.max(30,l*3);
+  for(let i=0;i<60;i++){const m=(lo+hi)/2;let c=0,t=Math.exp(-m);for(let j=0;j<kk;j++){c+=t;t*=m/(j+1)}if(1-c<p)lo=m;else hi=m}
+  return Math.min(l*1.7,Math.max(l*.6,(lo+hi)/2))}
+function expect(f,l,p,n){return{l,p,n,e:SD[f]?l+SD[f]*l*zinv(p):pois(l,p)}}
+const ev=x=>x==null?0:typeof x=='number'?x:x.e;
+function projParts(id,sc){
+  const x=S.lines[P[id].k];if(!x)return null;const pos=P[id].pos,rows=[];
+  const add=(f,label,rate)=>{if(x[f]==null)return;const o=x[f],e=ev(o);rows.push({f,label,o:typeof o=='number'?{l:o}:o,e,pts:e*rate})};
+  add('passYds','Passing yds',sc.pass_yd||0);add('passTds','Passing TDs',sc.pass_td??4);add('rushYds','Rushing yds',sc.rush_yd||0);
+  add('rec','Receptions',(sc.rec||0)+(sc['bonus_rec_'+pos.toLowerCase()]||0));add('recYds','Receiving yds',sc.rec_yd||0);
+  add('atd','Anytime TD',(pos=='QB'||pos=='RB')?(sc.rush_td??6):(sc.rec_td??6));
+  return{rows,total:rows.reduce((a,r)=>a+r.pts,0)}}
+const proj=(id,sc)=>{const p=projParts(id,sc);return p&&p.rows.length?p.total:null};
 const val=(id,week)=>{if(['Out','IR'].includes(P[id].inj))return 0;
   if(week){const v=proj(id,cur.sc);if(v!=null)return v;return rankPts(id,true)??0}
   return rankPts(id,false)??rankPts(id,true)??0};
@@ -264,7 +293,26 @@ const chip=(p,r)=>r?`<span class="chip t${tier(r)}">${p}${r}</span>`:'<span clas
 const avgRank=(id,w)=>{const f=ffv(id,w),a=[fpv(id,w),f?.c,f?.j,f?.m,f?.a].filter(x=>x);return a.length?a.reduce((x,y)=>x+y)/a.length:null};
 const rankCell=(id,w)=>{const p=P[id],f=ffv(id,w),c=x=>`<td class="n">${chip(p.pos,x)}</td>`,v=avgRank(id,w);
   return c(fpv(id,w))+c(f?.c)+c(f?.j)+c(f?.m)+c(f?.a)+`<td class="n avg">${v==null?'<span class="m">–</span>':v.toFixed(1)}</td>`};
-const projCell=id=>{const v=proj(id,cur.sc);return`<td class="n">${v==null?'<span class="m">no line</span>':f1(v)}</td>`};
+const projCell=id=>{const v=proj(id,cur.sc);return v==null?'<td class="n"><span class="m">no line</span></td>':`<td class="n proj" data-id="${id}" tabindex="0">${f1(v)}</td>`};
+function tipHTML(id){
+  const pr=projParts(id,cur.sc);if(!pr)return'';let dv=true;
+  const rows=pr.rows.map(x=>{const o=x.o,atd=x.f=='atd';if(atd&&o.dv===false)dv=false;
+    const imp=o.p==null?'–':Math.round(o.p*100)+'%'+(atd?' score':' over');
+    return`<div class="tr"><span>${x.label}</span><span>${atd?'–':o.l}</span><span>${imp}</span><span>${atd?x.e.toFixed(2)+' TD':x.e.toFixed(1)}</span><span>${x.pts.toFixed(1)}</span></div>`}).join('');
+  const n=Math.max(...pr.rows.map(x=>x.o.n||0));
+  return`<b>${P[id].n}</b><div class="tr th"><span>Stat</span><span>Line</span><span>Implied</span><span>Expected</span><span>Pts</span></div>${rows}
+  <div class="tr tot"><span>Projected total</span><span></span><span></span><span></span><span>${f1(pr.total)}</span></div>
+  <div class="note">${n?'Lines from '+n+' book'+(n>1?'s':'')+'. ':''}Implied % is the chance of going over the line (or scoring), with the bookmaker margin removed where both sides were priced. Expected values adjust each line for its over/under price.${dv?'':' Anytime TD odds include some bookmaker margin, so TD points may run slightly high.'} Scored with ${cur.name}.</div>`}
+function showTip(c){const t=$('#tip'),h=tipHTML(c.dataset.id);if(!h)return;t.innerHTML=h;t.style.display='block';
+  const r=c.getBoundingClientRect(),w=t.offsetWidth,hh=t.offsetHeight;
+  t.style.left=Math.min(Math.max(8,r.left+r.width/2-w/2),innerWidth-w-8)+'px';t.style.top=(r.top-hh-8<8?r.bottom+8:r.top-hh-8)+'px'}
+const hideTip=()=>{const t=$('#tip');if(t)t.style.display='none'};
+const hit=e=>e.target.closest&&e.target.closest('.proj');
+document.addEventListener('mouseover',e=>{const c=hit(e);if(c)showTip(c)});
+document.addEventListener('mouseout',e=>{if(hit(e))hideTip()});
+document.addEventListener('click',e=>{const c=hit(e);if(c)showTip(c);else hideTip()});
+document.addEventListener('focusin',e=>{const c=hit(e);if(c)showTip(c)});
+window.addEventListener('scroll',hideTip,true);
 function pname(id){const p=P[id];return`<span class="pos ${p.pos}">${p.pos}</span><b>${p.n}</b> <span class="m">${p.t}</span>${p.inj?`<span class="inj">${p.inj}</span>`:''}`}
 const COLS=[['fp','FantasyPros'],['c','FF Consensus'],['j','Jason'],['m','Mike'],['a','Andy'],['avg','Avg of 5']];
 function head(sortable,showProj=true){
@@ -340,6 +388,7 @@ const up=([k,t])=>`<div class="row"><b style="min-width:300px">${t}</b><input ty
 const updStrip=()=>`<span class="pill"><b>FantasyPros</b> week ${fmt(S.upd.fpW)} · ROS ${fmt(S.upd.fpR)}</span><span class="pill"><b>Footballers</b> week ${fmt(S.upd.ffW)} · ROS ${fmt(S.upd.ffR)}</span><span class="pill"><b>Lines</b> ${fmt(S.upd.lines)}</span>`;
 
 function render(keep){
+  hideTip();
   $('#upd').innerHTML=updStrip();
   $('#nav').innerHTML=[['lineup','My lineup'],['pick','Free agents'],['players','Players (week)'],['ros','Players (ROS)'],['setup','Setup']]
     .map(([k,t])=>`<button class="${tab==k?'on':''}" onclick="tab='${k}';render()">${t}</button>`).join('');
