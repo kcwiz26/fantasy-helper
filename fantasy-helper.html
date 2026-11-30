@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fantasy Helper</title>
+<style>
+:root{--bg:#f3f5f0;--panel:#fff;--ink:#17261c;--mut:#667466;--line:#dfe5da;--acc:#1f6b3a;--hi:#e8f3ea;--bad:#a8321f}
+@media(prefers-color-scheme:dark){:root{--bg:#101a13;--panel:#17241b;--ink:#e6efe7;--mut:#8da392;--line:#27382c;--acc:#5fc183;--hi:#1d3324;--bad:#ef8a76}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Trebuchet MS","Segoe UI",sans-serif}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px 22px;border-bottom:2px solid var(--acc);background:var(--panel)}
+h1{font:700 22px Georgia,serif;margin:0;letter-spacing:-.3px;flex:1}
+main{max-width:1050px;margin:0 auto;padding:18px}
+nav{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+button,select,input{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:7px 12px}
+button{cursor:pointer}button.on,button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px;overflow-x:auto}
+h2{font:700 17px Georgia,serif;margin:0 0 8px}
+table{border-collapse:collapse;width:100%;min-width:560px}
+th{text-align:left;font-weight:600;color:var(--mut);font-size:13px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.m{color:var(--mut);font-size:13px}.g{color:var(--acc);font-weight:700}.b{color:var(--bad)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:6px 0}
+tr.sl td:first-child{font-weight:700}
+</style></head><body>
+<header><h1>Fantasy Helper</h1>
+<select id="lg" aria-label="League"></select><span class="m" id="wk"></span></header>
+<main>
+<nav id="nav"></nav><div id="view"></div>
+</main>
+<script>
+const $=s=>document.querySelector(s), POS=['QB','RB','WR','TE'];
+const API='https://api.sleeper.app/v1';
+let S=JSON.parse(localStorage.getItem('ffh')||'{}');
+S.ranks=S.ranks||{};S.lines=S.lines||{};
+let P={},leagues=[],cur=null,tab='lineup',mode='week',state={},pf={q:'',pos:'ALL'};
+const save=()=>{try{localStorage.setItem('ffh',JSON.stringify(S))}catch(e){alert('Could not save: browser storage full.')}};
+const nk=s=>(s||'').toLowerCase().replace(/\b(jr|sr|ii|iii|iv)\b\.?/g,'').replace(/[^a-z ]/g,'').replace(/\s+/g,' ').trim();
+const j=async u=>{const r=await fetch(u);if(!r.ok)throw Error(r.status+' '+u);return r.json()};
+const f1=x=>x==null?'–':x.toFixed(1);
+
+/* ---------- GitHub gist sync ---------- */
+const GH='https://api.github.com',GF='fantasy-helper.json';
+const ghH=()=>({Authorization:'Bearer '+S.gh,Accept:'application/vnd.github+json','Content-Type':'application/json'});
+async function gistFind(){
+  if(S.gid)return S.gid;
+  const r=await fetch(GH+'/gists?per_page=100',{headers:ghH()});
+  if(!r.ok)throw Error('GitHub '+r.status+' (check your token)');
+  const g=(await r.json()).find(x=>x.files&&x.files[GF]);
+  if(g){S.gid=g.id;save();return g.id}return null}
+async function pull(){
+  const id=await gistFind();if(!id)return false;
+  const r=await fetch(`${GH}/gists/${id}`,{headers:ghH()});if(!r.ok)throw Error('GitHub '+r.status);
+  const f=(await r.json()).files[GF];
+  const d=JSON.parse(f.truncated?await (await fetch(f.raw_url)).text():f.content);
+  S.ranks=d.ranks||{};S.lines=d.lines||{};S.linesAt=d.linesAt;if(d.user&&!S.user)S.user=d.user;
+  save();return true}
+async function push(){
+  if(!S.gh)return;
+  const body={files:{[GF]:{content:JSON.stringify({ranks:S.ranks,lines:S.lines,linesAt:S.linesAt,user:S.user})}}};
+  const id=await gistFind();
+  const r=id?await fetch(`${GH}/gists/${id}`,{method:'PATCH',headers:ghH(),body:JSON.stringify(body)})
+    :await fetch(GH+'/gists',{method:'POST',headers:ghH(),body:JSON.stringify({description:'Fantasy Helper data',public:false,...body})});
+  if(!r.ok)throw Error('GitHub '+r.status);
+  if(!id){S.gid=(await r.json()).id;save()}}
+const auto=()=>push().catch(e=>console.warn('sync failed',e));
+const syncMsg=t=>{const e=$('#syncMsg');if(e)e.textContent=t};
+async function doSync(dir){
+  S.gh=$('#gh').value.trim();save();
+  if(!S.gh)return syncMsg('Paste your GitHub token first.');
+  try{syncMsg('Working…');
+    if(dir=='pull'){const ok=await pull();render();syncMsg(ok?'Loaded your saved data.':'Nothing saved yet. Upload on your desktop first.')}
+    else{await push();syncMsg('Saved to GitHub.')}
+  }catch(e){syncMsg('Error: '+e.message)}}
+
+/* ---------- data loading ---------- */
+async function loadPlayers(){
+  let c=null;try{c=JSON.parse(localStorage.getItem('ffh_pl')||'null')}catch(e){}
+  if(c&&Date.now()-c.t<864e5){P=c.d;return}
+  const raw=await j(API+'/players/nfl');P={};
+  for(const id in raw){const p=raw[id];
+    if(POS.includes(p.position)&&p.team&&p.active!==false)
+      P[id]={n:p.full_name||(p.first_name+' '+p.last_name),pos:p.position,t:p.team,inj:p.injury_status,k:nk(p.full_name||p.first_name+' '+p.last_name)}}
+  try{localStorage.setItem('ffh_pl',JSON.stringify({t:Date.now(),d:P}))}catch(e){}
+}
+async function loadLeagues(){
+  if(!S.user)return;
+  state=await j(API+'/state/nfl');
+  const u=await j(API+'/user/'+S.user);S.uid=u.user_id;
+  const ls=await j(`${API}/user/${u.user_id}/leagues/nfl/${state.season}`);
+  leagues=await Promise.all(ls.map(async l=>{
+    const r=await j(`${API}/league/${l.league_id}/rosters`);
+    const mine=r.find(x=>x.owner_id==u.user_id)||{players:[]};
+    return{id:l.league_id,name:l.name,sc:l.scoring_settings,slots:l.roster_positions,
+      mine:mine.players||[],taken:new Set(r.flatMap(x=>x.players||[]))};
+  }));
+  $('#lg').innerHTML=leagues.map((l,i)=>`<option value="${i}">${l.name}</option>`).join('');
+  cur=leagues[0]||null;
+  $('#wk').textContent=`${state.season} · Week ${state.week}`;
+}
+
+/* ---------- rankings (CSV uploads) ---------- */
+function csv(t){const rows=[];let r=[],c='',q=0;
+  for(let i=0;i<t.length;i++){const ch=t[i];
+    if(q){if(ch=='"'){if(t[i+1]=='"'){c+='"';i++}else q=0}else c+=ch}
+    else if(ch=='"')q=1;else if(ch==','){r.push(c);c=''}
+    else if(ch=='\n'||ch=='\r'){if(ch=='\r'&&t[i+1]=='\n')i++;r.push(c);c='';if(r.some(x=>x))rows.push(r);r=[]}
+    else c+=ch}
+  r.push(c);if(r.some(x=>x))rows.push(r);return rows}
+async function upload(slot,files){
+  const ent=[];
+  for(const f of files){
+    const rows=csv(await f.text()),h=rows[0].map(x=>x.trim().toLowerCase());
+    const ni=h.findIndex(x=>/player|name/.test(x)),ri=h.findIndex(x=>/^(rk|rank|overall|ecr)$/.test(x)),pi=h.findIndex(x=>/^pos/.test(x));
+    if(ni<0){alert(f.name+': could not find a player name column.');continue}
+    rows.slice(1).forEach((r,i)=>{
+      const k=nk(r[ni]);if(!k)return;
+      const rank=ri>=0?parseFloat(r[ri]):i+1;if(isNaN(rank))return;
+      const pos=pi>=0?r[pi].replace(/\d/g,'').toUpperCase():null;
+      ent.push({k,rank,pos})})}
+  const by={};
+  const posOf=e=>e.pos||(Object.values(P).find(p=>p.k==e.k)||{}).pos;
+  ent.forEach(e=>{e.pos=posOf(e);if(POS.includes(e.pos))(by[e.pos]=by[e.pos]||[]).push(e)});
+  const m={};
+  for(const p in by)by[p].sort((a,b)=>a.rank-b.rank).forEach((e,i)=>m[e.k]=i+1);
+  S.ranks[slot]=m;save();render();auto();
+}
+
+/* ---------- sportsbook lines (The Odds API) ---------- */
+async function fetchLines(){
+  const key=S.odds;if(!key)return alert('Add your Odds API key first.');
+  const out=$('#oddsMsg');out.textContent='Loading games…';
+  try{
+    const base='https://api.the-odds-api.com/v4/sports/americanfootball_nfl';
+    const ev=(await j(`${base}/events?apiKey=${key}`)).filter(e=>new Date(e.commence_time)<Date.now()+7*864e5);
+    const mk='player_pass_yds,player_pass_tds,player_rush_yds,player_receptions,player_reception_yds,player_anytime_td';
+    const map={player_pass_yds:'passYds',player_pass_tds:'passTds',player_rush_yds:'rushYds',player_receptions:'rec',player_reception_yds:'recYds'};
+    const acc={};let left='?';
+    await Promise.all(ev.map(async e=>{
+      const r=await fetch(`${base}/events/${e.id}/odds?apiKey=${key}&regions=us&markets=${mk}&oddsFormat=american`);
+      left=r.headers.get('x-requests-remaining')??left;
+      if(!r.ok)return;const d=await r.json();
+      for(const b of d.bookmakers||[])for(const m of b.markets){
+        for(const o of m.outcomes){
+          const k=nk(o.description);if(!k)continue;const a=acc[k]=acc[k]||{};
+          if(m.key=='player_anytime_td'){
+            if(o.name=='Yes'||o.name=='Over'){const pr=o.price,p=pr<0?-pr/(-pr+100):100/(pr+100);(a.atd=a.atd||[]).push(p)}
+          }else if(o.name=='Over'){(a[map[m.key]]=a[map[m.key]]||[]).push(o.point)}}}
+    }));
+    const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;S.lines={};
+    for(const k in acc){const o={};for(const f in acc[k])o[f]=f=='atd'?-Math.log(1-Math.min(.95,avg(acc[k][f]))):avg(acc[k][f]);S.lines[k]=o}
+    S.linesAt=new Date().toLocaleString();save();auto();
+    out.textContent=`Loaded lines for ${Object.keys(S.lines).length} players from ${ev.length} games. Credits left: ${left}`;
+  }catch(e){out.textContent='Error: '+e.message+' (check your key)'}
+}
+
+/* ---------- values ---------- */
+const BASE={QB:22,RB:17,WR:16,TE:12},SLOPE={QB:.45,RB:.4,WR:.3,TE:.4};
+const rk=(id,w)=>{const p=P[id],r=S.ranks,a=[r[w?'fpW':'fpR']?.[p.k],r[w?'ffW':'ffR']?.[p.k]].filter(x=>x);return a.length?a.reduce((x,y)=>x+y)/a.length:null};
+const rankPts=(id,w)=>{const x=rk(id,w);return x==null?null:Math.max(1,BASE[P[id].pos]-SLOPE[P[id].pos]*(x-1))};
+function proj(id,sc){const s=S.lines[P[id].k];if(!s)return null;const pos=P[id].pos,g=k=>sc[k]||0;
+  const td=(s.atd||0)*((pos=='QB'||pos=='RB')?(sc.rush_td??6):(sc.rec_td??6));
+  return (s.passYds||0)*g('pass_yd')+(s.passTds||0)*(sc.pass_td??4)+(s.rushYds||0)*g('rush_yd')+(s.rec||0)*g('rec')+(s.recYds||0)*g('rec_yd')+td}
+const val=(id,week)=>{if(['Out','IR'].includes(P[id].inj))return 0;
+  if(week){const v=proj(id,cur.sc);if(v!=null)return v;return rankPts(id,true)??0}
+  return rankPts(id,false)??rankPts(id,true)??0};
+const slotRule={QB:['QB'],RB:['RB'],WR:['WR'],TE:['TE'],FLEX:['RB','WR','TE'],WRRB_FLEX:['RB','WR'],REC_FLEX:['WR','TE'],SUPER_FLEX:['QB','RB','WR','TE']};
+function lineup(ids,week){
+  const pl=ids.filter(i=>P[i]).map(i=>({id:i,v:val(i,week)})).sort((a,b)=>b.v-a.v),used=new Set(),st=[];
+  const slots=cur.slots.filter(s=>slotRule[s]).sort((a,b)=>slotRule[a].length-slotRule[b].length);
+  for(const s of slots){const x=pl.find(p=>!used.has(p.id)&&slotRule[s].includes(P[p.id].pos));if(x){used.add(x.id);st.push({s,...x})}}
+  return{st,bench:pl.filter(p=>!used.has(p.id)),total:st.reduce((a,b)=>a+b.v,0)}}
+
+/* ---------- views ---------- */
+const rankCell=(id,w)=>{const r=S.ranks,p=P[id],a=r[w?'fpW':'fpR']?.[p.k],b=r[w?'ffW':'ffR']?.[p.k];
+  return`<td class="n">${a?p.pos+a:'–'}</td><td class="n">${b?p.pos+b:'–'}</td>`};
+const projCell=id=>{const v=proj(id,cur.sc);return`<td class="n">${v==null?'<span class="m">no line</span>':f1(v)}</td>`};
+function pname(id){const p=P[id];return`${p.n} <span class="m">${p.pos} · ${p.t}</span>${p.inj?` <span class="b">${p.inj}</span>`:''}`}
+function head(w){return`<th>Player</th><th class="n">FantasyPros</th><th class="n">Footballers</th><th class="n">${w?'Proj pts (lines)':'Proj pts (this wk)'}</th>`}
+
+function vLineup(){
+  if(!cur)return'<div class="box">Set up your username on the Setup tab.</div>';
+  const L=lineup(cur.mine,true);
+  const rows=a=>a.map(x=>`<tr class="${x.s?'sl':''}"><td>${x.s?`<span class="g">${x.s.replace('_',' ')}</span> `:''}${pname(x.id)}</td>${rankCell(x.id,true)}${projCell(x.id)}</tr>`).join('');
+  return`<div class="box"><h2>Start this week · ${f1(L.total)} pts</h2><table><tr>${head(true)}</tr>${rows(L.st)}</table>
+  <p class="m">Uses sportsbook-line projections; players without a line are estimated from their ranks. K and DEF are not covered.</p></div>
+  <div class="box"><h2>Bench</h2><table><tr>${head(true)}</tr>${rows(L.bench)}</table></div>`}
+
+function vPick(){
+  if(!cur)return'';const w=mode=='week',base=lineup(cur.mine,w),cand=[];
+  const fa=Object.keys(P).filter(id=>!cur.taken.has(id)&&val(id,w)>0);
+  for(const pos of POS)fa.filter(id=>P[id].pos==pos).sort((a,b)=>val(b,w)-val(a,w)).slice(0,15).forEach(id=>{
+    const n=lineup([...cur.mine,id],w),gain=n.total-base.total;
+    if(gain>.05){const drop=[...n.bench].reverse()[0];cand.push({id,gain,drop:drop&&drop.id})}});
+  cand.sort((a,b)=>b.gain-a.gain);
+  return`<div class="box"><div class="row"><button class="${w?'on':''}" onclick="mode='week';render()">This week</button>
+  <button class="${w?'':'on'}" onclick="mode='ros';render()">Rest of season</button></div>
+  <h2>${w?'Best pickups for this week':'Best pickups for rest of season'}</h2>
+  <table><tr>${head(w)}<th class="n">Lineup gain</th><th>Drop</th></tr>
+  ${cand.slice(0,15).map(c=>`<tr><td>${pname(c.id)}</td>${rankCell(c.id,w)}${projCell(c.id)}<td class="n g">+${f1(c.gain)}</td><td>${c.drop?P[c.drop].n:'<span class="m">open spot</span>'}</td></tr>`).join('')||'<tr><td colspan="6" class="m">No upgrades found. Upload rankings or load lines on the Setup tab.</td></tr>'}</table>
+  <p class="m">Gain = change in your best starting lineup if you add the player. ${w?'':'Rest of season uses average ranking converted to points per game, so values are estimates.'}</p></div>`}
+
+function vPlayers(){
+  if(!cur)return'';const w=true;
+  let ids=Object.keys(P).filter(id=>(pf.pos=='ALL'||P[id].pos==pf.pos)&&P[id].k.includes(nk(pf.q)));
+  ids=ids.filter(id=>rk(id,true)!=null||S.lines[P[id].k]).sort((a,b)=>val(b,w)-val(a,w)).slice(0,60);
+  return`<div class="box"><div class="row"><input id="q" placeholder="Search player" value="${pf.q}" oninput="pf.q=this.value;render(true)">
+  <select onchange="pf.pos=this.value;render()">${['ALL',...POS].map(p=>`<option ${p==pf.pos?'selected':''}>${p}</option>`).join('')}</select>
+  <span class="m">Scored with ${cur.name}</span></div>
+  <table><tr>${head(w)}<th>Status</th></tr>${ids.map(id=>`<tr><td>${pname(id)}</td>${rankCell(id,w)}${projCell(id)}<td>${cur.mine.includes(id)?'<span class="g">Mine</span>':cur.taken.has(id)?'<span class="m">Taken</span>':'Free'}</td></tr>`).join('')}</table></div>`}
+
+function vSetup(){
+  const sl=[['fpW','FantasyPros · this week'],['fpR','FantasyPros · rest of season'],['ffW','Fantasy Footballers · this week'],['ffR','Fantasy Footballers · rest of season']];
+  return`<div class="box"><h2>Sleeper</h2><div class="row"><input id="u" placeholder="Sleeper username" value="${S.user||''}">
+  <button class="pri" onclick="S.user=$('#u').value.trim();save();boot()">Load leagues</button><span class="m">${leagues.length?leagues.length+' leagues loaded':''}</span></div></div>
+  <div class="box"><h2>Rankings</h2><p class="m">Export CSVs from each site and choose them here. You can select several files at once (for example, one per position). Ranks are converted to position ranks.</p>
+  ${sl.map(([k,t])=>`<div class="row"><b style="min-width:240px">${t}</b><input type="file" accept=".csv" multiple onchange="upload('${k}',this.files)"><span class="m">${S.ranks[k]?Object.keys(S.ranks[k]).length+' players loaded':'not loaded'}</span></div>`).join('')}</div>
+  <div class="box"><h2>Sync across devices</h2><p class="m">Saves rankings and lines to a private GitHub gist so your phone sees what you uploaded on desktop. Make a token at github.com/settings/tokens (classic), check only the <b>gist</b> box, and paste it on each device. Your Odds API key is not synced.</p>
+  <div class="row"><input id="gh" type="password" placeholder="GitHub token" value="${S.gh||''}">
+  <button class="pri" onclick="doSync('push')">Save to GitHub</button><button onclick="doSync('pull')">Load from GitHub</button></div>
+  <p class="m" id="syncMsg">${S.gh?'Changes sync automatically after each upload or line refresh.':''}</p></div>
+  <div class="box"><h2>Sportsbook lines</h2><p class="m">Free key at the-odds-api.com. Each refresh uses about 6 credits per game, so one refresh per week fits the free tier.</p>
+  <div class="row"><input id="ok" type="password" placeholder="Odds API key" value="${S.odds||''}" onchange="S.odds=this.value.trim();save()">
+  <button class="pri" onclick="S.odds=$('#ok').value.trim();save();fetchLines()">Refresh lines</button></div>
+  <p class="m" id="oddsMsg">${S.linesAt?'Last loaded '+S.linesAt+' for '+Object.keys(S.lines).length+' players.':''}</p></div>`}
+
+function render(keep){
+  $('#nav').innerHTML=[['lineup','My lineup'],['pick','Free agents'],['players','Players'],['setup','Setup']]
+    .map(([k,t])=>`<button class="${tab==k?'on':''}" onclick="tab='${k}';render()">${t}</button>`).join('');
+  $('#view').innerHTML={lineup:vLineup,pick:vPick,players:vPlayers,setup:vSetup}[tab]();
+  if(keep){const q=$('#q');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
+}
+$('#lg').onchange=e=>{cur=leagues[e.target.value];render()};
+async function boot(){
+  $('#view').innerHTML='<div class="box">Loading…</div>';
+  if(S.gh){try{await pull()}catch(e){console.warn(e)}}
+  try{await loadPlayers();await loadLeagues()}catch(e){tab='setup';render();$('#view').insertAdjacentHTML('afterbegin',`<div class="box b">Could not load: ${e.message}. Check the username and your connection.</div>`);return}
+  if(!S.user)tab='setup';render()}
+boot();
+</script></body></html>
