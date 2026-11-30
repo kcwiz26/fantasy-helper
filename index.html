@@ -153,7 +153,7 @@ async function fetchFP(weekly){
   const today=new Date().toISOString().slice(0,10);
   if(!S.fpCalls||S.fpCalls.d!=today)S.fpCalls={d:today,n:0};
   if(S.fpCalls.n+POS.length>50)return out.textContent='That would pass 50 requests today. Try again tomorrow.';
-  const m={};
+  const m={},cnt={};
   try{
     for(const pos of POS){
       out.textContent=`Loading ${pos}…`;
@@ -161,11 +161,11 @@ async function fetchFP(weekly){
       const r=await fetch(`${S.fpProxy||'https://api.fantasypros.com'}/public/v2/json/nfl/${state.season||2026}/consensus-rankings?${q}`,{headers:{'x-api-key':key}});
       S.fpCalls.n++;save();
       if(!r.ok)throw Error('HTTP '+r.status+' on '+pos);
-      const d=await r.json();
+      const d=await r.json();cnt[pos]=(d.players||[]).length;
       (d.players||[]).filter(x=>x.player_name).sort((a,b)=>a.rank_ecr-b.rank_ecr).forEach((x,i)=>m[nk(x.player_name)]=i+1)}
     if(!Object.keys(m).length)throw Error('no players returned');
     const slot=weekly?'fpW':'fpR';S.ranks[slot]=m;S.upd[slot]=new Date().toISOString();save();auto();render();
-    $('#fpMsg').textContent=`Loaded ${Object.keys(m).length} players.`;
+    $('#fpMsg').textContent=`Loaded ${Object.keys(m).length} players (${POS.map(x=>x+' '+cnt[x]).join(', ')}).`+(Object.values(cnt).every(n=>n<=10)?' Only 10 per position usually means your key is a free sample key that returns partial lists.':'');
   }catch(e){
     save();render();$('#fpMsg').textContent='FantasyPros error: '+e.message+(/fetch/i.test(e.message)?'. The browser may be blocked from calling this API directly. Set up the relay address above, or use the CSV upload below.':'');}
 }
@@ -246,14 +246,15 @@ function vPick(){
   ${cand.slice(0,15).map(c=>`<tr><td>${pname(c.id)}</td>${rankCell(c.id,w)}${projCell(c.id)}<td class="n g">+${f1(c.gain)}</td><td>${c.drop?P[c.drop].n:'<span class="m">open spot</span>'}</td></tr>`).join('')||'<tr><td colspan="9" class="m">No upgrades found. Upload rankings or load lines on the Setup tab.</td></tr>'}</table>
   <p class="m">Gain = change in your best starting lineup if you add the player. ${w?'':'Rest of season uses average ranking converted to points per game, so values are estimates.'}</p></div>`}
 
-function vPlayers(){
-  if(!cur)return'';const w=true;
+function vPlayers(w){
+  if(!cur)return'';
   let ids=Object.keys(P).filter(id=>(pf.pos=='ALL'||P[id].pos==pf.pos)&&P[id].k.includes(nk(pf.q)));
-  ids=ids.filter(id=>rk(id,true)!=null||S.lines[P[id].k]).sort((a,b)=>val(b,w)-val(a,w)).slice(0,60);
+  ids=ids.filter(id=>rk(id,w)!=null||(w&&S.lines[P[id].k])).sort((a,b)=>val(b,w)-val(a,w)).slice(0,100);
+  const hd=w?head(true):head(true).replace('<th class="n">Proj pts (lines)</th>','');
   return`<div class="box"><div class="row"><input id="q" placeholder="Search player" value="${pf.q}" oninput="pf.q=this.value;render(true)">
   <select onchange="pf.pos=this.value;render()">${['ALL',...POS].map(p=>`<option ${p==pf.pos?'selected':''}>${p}</option>`).join('')}</select>
-  <span class="m">Scored with ${cur.name}</span></div>
-  <table><tr>${head(w)}<th>Status</th></tr>${ids.map(id=>`<tr><td>${pname(id)}</td>${rankCell(id,w)}${projCell(id)}<td>${cur.mine.includes(id)?'<span class="g">Mine</span>':cur.taken.has(id)?'<span class="m">Taken</span>':'Free'}</td></tr>`).join('')}</table></div>`}
+  <span class="m">${w?'This week, projections scored with '+cur.name:'Rest-of-season rankings, sorted by average rank'}</span></div>
+  <table><tr>${hd}<th>Status</th></tr>${ids.map(id=>`<tr><td>${pname(id)}</td>${rankCell(id,w)}${w?projCell(id):''}<td>${cur.mine.includes(id)?'<span class="g">Mine</span>':cur.taken.has(id)?'<span class="m">Taken</span>':'Free'}</td></tr>`).join('')||'<tr><td colspan="9" class="m">No ranked players yet. Load rankings on the Setup tab.</td></tr>'}</table></div>`}
 
 function vSetup(){
   const sl=[['ffW','Fantasy Footballers · this week (select all position files)'],['ffR','Fantasy Footballers · rest of season (select all files)'],['fpW','FantasyPros CSV · this week (fallback)'],['fpR','FantasyPros CSV · rest of season (fallback)']];
@@ -283,9 +284,9 @@ const updStrip=()=>`Last updated · FantasyPros: week ${fmt(S.upd.fpW)}, ROS ${f
 
 function render(keep){
   $('#upd').textContent=updStrip();
-  $('#nav').innerHTML=[['lineup','My lineup'],['pick','Free agents'],['players','Players'],['setup','Setup']]
+  $('#nav').innerHTML=[['lineup','My lineup'],['pick','Free agents'],['players','Players (week)'],['ros','Players (ROS)'],['setup','Setup']]
     .map(([k,t])=>`<button class="${tab==k?'on':''}" onclick="tab='${k}';render()">${t}</button>`).join('');
-  $('#view').innerHTML={lineup:vLineup,pick:vPick,players:vPlayers,setup:vSetup}[tab]();
+  $('#view').innerHTML={lineup:vLineup,pick:vPick,players:()=>vPlayers(true),ros:()=>vPlayers(false),setup:vSetup}[tab]();
   if(keep){const q=$('#q');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
 }
 $('#lg').onchange=e=>{cur=leagues[e.target.value];render()};
