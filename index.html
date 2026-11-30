@@ -36,9 +36,10 @@ table{border-collapse:separate;border-spacing:0;width:100%;min-width:860px}
 th{text-align:left;font:600 12px var(--disp);letter-spacing:.8px;text-transform:uppercase;color:var(--mut);white-space:nowrap;border-bottom:2px solid var(--line)}
 th,td{padding:8px 10px}
 td{border-bottom:1px solid var(--line)}
+tr{background:var(--panel)}
 tr:nth-child(even){background:var(--zebra)}
 tbody tr:hover,tr:hover{background:var(--hi)}
-td:first-child,th:first-child{position:sticky;left:0;background:inherit;white-space:nowrap;z-index:1}
+td:first-child,th:first-child{position:sticky;left:0;background:inherit;white-space:nowrap;z-index:1;box-shadow:3px 0 4px -3px rgba(0,0,0,.25)}
 th:first-child{background:var(--panel)}
 td.n,th.n{text-align:center;font-variant-numeric:tabular-nums}
 th.sort{cursor:pointer;user-select:none}th.sort:hover,th.sort.on{color:var(--acc)}
@@ -57,7 +58,12 @@ th.sort{cursor:pointer;user-select:none}th.sort:hover,th.sort.on{color:var(--acc
 .m{color:var(--mut);font-size:13px}.g{color:var(--acc);font-weight:700}.b{color:var(--bad)}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
 .big{font:600 15px var(--disp);color:var(--acc)}
-@media(max-width:640px){main{padding:12px}.hd{padding:12px}h1{font-size:22px}}
+@media(max-width:640px){main{padding:12px}.hd{padding:12px}h1{font-size:22px}
+table{min-width:680px}th,td{padding:6px 5px}
+td:first-child,th:first-child{white-space:normal;width:118px;min-width:118px;max-width:118px;line-height:1.25;font-size:13.5px}
+td:first-child .m{display:block}td:first-child .pos{margin-right:5px}
+.slot{display:block;min-width:0;margin:0 0 3px;width:max-content}
+.chip{min-width:36px;padding:1px 5px;font-size:12px}}
 </style></head><body>
 <header><div class="hd"><h1>Fantasy <span>Helper</span></h1>
 <select id="lg" aria-label="League"></select><span class="wk" id="wk"></span></div></header>
