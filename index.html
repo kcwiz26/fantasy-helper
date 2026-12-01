@@ -10,25 +10,34 @@
  * axes: dark/roman-serif/warm · posture: restrained · contrast: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V4 · weakest: E, the pinned player column needed a hairline instead of a shadow to stay flat on mobile */
 :root {
-  color-scheme: dark;
+  color-scheme: light dark;
   --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
   --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem;
   --text-display-s: 1.44rem; --text-display: 1.728rem; --text-section: 1.2rem; --text-title: 1rem; --text-lead: 1rem;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
-  --color-error: oklch(72% 0.15 27); --color-success: oklch(76% 0.13 150);
+  --color-error: #b3341f; --color-success: #1b6b3a;
   --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
-  --color-paper: oklch(12.5% 0.027 290); --color-paper-2: oklch(16% 0.03 290); --color-paper-3: oklch(20% 0.032 290);
-  --color-ink: oklch(96% 0.01 300); --color-ink-2: oklch(85% 0.017 298); --color-muted: oklch(69% 0.026 295);
-  --color-rule: oklch(27% 0.034 290); --color-rule-2: oklch(36% 0.04 292); --rule-blueprint: oklch(96% 0.01 300 / 0.05);
-  --color-accent: oklch(80% 0.15 62); --color-accent-2: oklch(72% 0.15 12); --color-accent-ink: oklch(14% 0.028 290);
-  --color-live: oklch(80% 0.13 155); --color-focus: oklch(80% 0.15 62);
+  --color-paper: #edf0e8; --color-paper-2: #fbfcf9; --color-paper-3: #f5f7f2;
+  --color-ink: #14231a; --color-ink-2: #2f4236; --color-muted: #5b6b5f;
+  --color-rule: #e3e9de; --color-rule-2: #c9d3c3; --rule-blueprint: oklch(96% 0.01 300 / 0.05);
+  --color-accent: #1b6b3a; --color-accent-2: #d4a73a; --color-accent-ink: #f7fbf8;
+  --color-live: #1f7a43; --color-focus: #1b6b3a;
   --font-display: "Instrument Serif", ui-serif, Georgia, serif; --font-body: "Geist", ui-sans-serif, system-ui, sans-serif;
   --font-outlier: "Geist Mono", ui-monospace, monospace;
   --radius-card: 10px; --radius-pill: 999px; --rule-hair: 1px;
   --shadow-card: 0 28px 64px -30px oklch(4% 0.02 290 / 0.8);
   --tracking-display: -0.015em; --display-weight: 400;
+  --color-brand: #0f4a28; --color-brand-2: #17652f; --color-gold: #d4a73a; --color-gold-ink: #2b2108; --color-on-brand: #f4f8f5;
+}
+@media (prefers-color-scheme: dark) {
+:root {
+  --color-error: #f08a76; --color-success: #5fc183; --color-paper: #0b140e; --color-paper-2: #142019; --color-paper-3: #1a2a20;
+  --color-ink: #e8f1ea; --color-ink-2: #c7d8cc; --color-muted: #8fa596; --color-rule: #243528; --color-rule-2: #36503e;
+  --color-accent: #5fc183; --color-accent-2: #d4a73a; --color-accent-ink: #08150c; --color-live: #6fd197; --color-focus: #5fc183;
+  --color-brand: #0a2a17; --color-brand-2: #0f3d22;
+}
 }
 *, *::before, *::after { box-sizing: border-box; }
 html, body { overflow-x: clip; }
@@ -54,10 +63,12 @@ button, input, select, textarea { font: inherit; }
 @media (prefers-reduced-motion: reduce) { *:not(.keep-motion), *:not(.keep-motion)::before, *:not(.keep-motion)::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
 
 
-.bar{background:var(--color-paper-2);border-bottom:var(--rule-hair) solid var(--color-rule)}
+.bar{color:var(--color-on-brand);background:repeating-linear-gradient(90deg,color-mix(in oklab,var(--color-gold) 9%,transparent) 0 2px,transparent 2px 56px),linear-gradient(135deg,var(--color-brand),var(--color-brand-2));border-bottom:4px solid var(--color-gold)}
+.bar select{color:var(--color-on-brand);background:color-mix(in oklab,var(--color-on-brand) 12%,transparent);border-color:color-mix(in oklab,var(--color-on-brand) 35%,transparent)}
+.bar select option{color:var(--color-ink);background:var(--color-paper-2)}
 .bar-in{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-sm) var(--space-lg);padding-block:var(--space-sm)}
 .bar h1{flex:1;min-width:12rem;font-size:var(--text-xl);text-transform:lowercase}
-.wk{font-family:var(--font-outlier);font-size:var(--text-sm);color:var(--color-muted);border:var(--rule-hair) solid var(--color-rule-2);border-radius:var(--radius-pill);padding:var(--space-3xs) var(--space-sm)}
+.wk{font-family:var(--font-outlier);font-size:var(--text-sm);color:var(--color-gold-ink);background:var(--color-gold);border-radius:var(--radius-pill);padding:var(--space-3xs) var(--space-sm)}
 .wk:empty{display:none}
 .container{--gutter:var(--space-lg)}
 main{padding-block:var(--space-md) var(--space-xl)}
@@ -67,7 +78,7 @@ main{padding-block:var(--space-md) var(--space-xl)}
 nav{display:flex;gap:var(--space-xs);margin-bottom:var(--space-md);border-bottom:var(--rule-hair) solid var(--color-rule);overflow-x:auto}
 nav button{min-height:40px;padding:0 var(--space-sm);border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:var(--color-muted);white-space:nowrap;text-transform:lowercase}
 nav button:hover{color:var(--color-ink);background:none}
-nav button[aria-current=page]{color:var(--color-ink);border-bottom-color:var(--color-accent)}
+nav button[aria-current=page]{color:var(--color-ink);border-bottom-color:var(--color-gold)}
 button,input,select{min-height:36px;font-size:var(--text-sm);color:var(--color-ink);background:var(--color-paper-3);border:var(--rule-hair) solid var(--color-rule-2)}
 button{padding:0 var(--space-md);border-radius:var(--radius-pill);cursor:pointer;transition:background var(--dur-micro) var(--ease-out),color var(--dur-micro) var(--ease-out),border-color var(--dur-micro) var(--ease-out)}
 button:hover{background:var(--color-rule)}
@@ -112,12 +123,15 @@ td.proj{color:var(--color-ink);cursor:help;text-decoration:underline dotted;text
 .st.mine{color:var(--color-accent);border-color:var(--color-accent)}.st.free{color:var(--color-live);border-color:var(--color-live)}
 .alert{border-color:var(--color-error)}
 table.mini{min-width:0}
+.sub{display:block;font-size:var(--text-xs)}
 .skel i{display:block;height:20px;margin:var(--space-sm) 0;border-radius:var(--radius-card);background:linear-gradient(90deg,var(--color-paper-3),var(--color-rule),var(--color-paper-3));background-size:200% 100%;animation:sk 1.2s var(--ease-in-out) infinite}
 @keyframes sk{from{background-position:200% 0}to{background-position:-200% 0}}
 #tip{position:fixed;z-index:var(--z-tooltip);display:none;width:min(390px,92vw);padding:var(--space-sm) var(--space-md);font-size:var(--text-xs);line-height:1.4;color:var(--color-ink);background:var(--color-paper-3);border:var(--rule-hair) solid var(--color-rule-2);border-radius:var(--radius-card);pointer-events:none}
 #tip b{display:block;margin-bottom:var(--space-2xs);font-size:var(--text-sm);font-weight:500}
 #tip .tr{display:grid;grid-template-columns:1.5fr .7fr 1.1fr 1fr .6fr;gap:var(--space-xs);padding:var(--space-3xs) 0;border-bottom:var(--rule-hair) solid var(--color-rule)}
 #tip .tr span:not(:first-child){text-align:right;font-family:var(--font-outlier);font-variant-numeric:tabular-nums}
+#tip .tr2{display:grid;grid-template-columns:1fr auto;gap:var(--space-sm);padding:var(--space-3xs) 0;border-bottom:var(--rule-hair) solid var(--color-rule)}
+#tip .tr2 span:last-child{text-align:right;font-family:var(--font-outlier)}
 #tip .th{color:var(--color-muted)}#tip .tot{color:var(--color-accent);border-bottom:0}
 #tip .note{margin-top:var(--space-xs);color:var(--color-muted)}
 @media(max-width:60rem){.split{grid-template-columns:minmax(0,1fr)}.rail{position:static}}
@@ -137,7 +151,7 @@ let P={},leagues=[],cur=null,tab='lineup',mode='week',state={},pf=Object.assign(
 const save=()=>{try{localStorage.setItem('ffh',JSON.stringify(S))}catch(e){alert('Could not save: browser storage full.')}};
 const nk=s=>(s||'').toLowerCase().replace(/\b(jr|sr|ii|iii|iv)\b\.?/g,'').replace(/[^a-z ]/g,'').replace(/\s+/g,' ').trim();
 const j=async u=>{const r=await fetch(u);if(!r.ok)throw Error(r.status+' '+u);return r.json()};
-const f1=x=>x==null?'–':x.toFixed(1);
+const f1=x=>x==null?'–':x.toFixed(2);
 const fmt=t=>t?new Date(t).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'never';
 let Pk=null;const posOfName=k=>{if(!Pk){Pk={};for(const id in P)Pk[P[id].k]=Pk[P[id].k]||P[id].pos}return Pk[k]};
 
@@ -188,7 +202,7 @@ async function loadPlayers(){
 }
 async function loadLeagues(){
   if(!S.user)return;
-  state=await j(API+'/state/nfl');
+  state=await j(API+'/state/nfl');state.raw=state.week;state.week=(S.weekSet&&S.weekSet.base===state.raw)?S.weekSet.w:(state.display_week||state.week);
   const u=await j(API+'/user/'+S.user);S.uid=u.user_id;
   const ls=await j(`${API}/user/${u.user_id}/leagues/nfl/${state.season}`);
   leagues=await Promise.all(ls.map(async l=>{
@@ -351,8 +365,8 @@ function projParts(id,sc){
   const pl=P[id],pos=pl.pos,rows=[];
   if(pos=='DEF'){const tl=S.teamLines?.[pl.t];if(!tl)return null;
     const pa=paPts(tl.oppImp,sc),base=2.5*(sc.sack||0)+.8*(sc.int||0)+.55*(sc.fum_rec||0)+.12*(sc.def_td||0)+.03*(sc.safe||0)+.04*(sc.blk_kick||0);
-    rows.push({f:'pa',o:{n:tl.n},e:tl.oppImp,pts:pa,t:['Points allowed','Opp '+tl.oppImp.toFixed(1),'–','–',pa.toFixed(1)]});
-    rows.push({f:'base',o:{},e:0,pts:base,t:['Sacks, TOs, TDs','league avg','–','–',base.toFixed(1)]});
+    rows.push({f:'pa',o:{n:tl.n},e:tl.oppImp,pts:pa,t:['Points allowed','Opp '+tl.oppImp.toFixed(1),'–','–',pa.toFixed(2)]});
+    rows.push({f:'base',o:{},e:0,pts:base,t:['Sacks, TOs, TDs','league avg','–','–',base.toFixed(2)]});
     return{rows,total:pa+base}}
   const x=S.lines[pl.k];if(!x)return null;
   const add=(f,label,rate)=>{if(x[f]==null)return;const o=x[f],e=ev(o);rows.push({f,label,o:typeof o=='number'?{l:o}:o,e,pts:e*rate})};
@@ -383,28 +397,32 @@ function setWt(v){S.fpWeight=v/100;save();$('#wtl').textContent=wtLabel()}
 const csvPts=(id,w)=>{const k=P[id].k;return[S.pts?.['fp'+SL(w)]?.[k],S.pts?.['ff'+SL(w)]?.[k]]};
 const csvProj=id=>{const a=csvPts(id,true).filter(x=>x!=null);return a.length?a.reduce((x,y)=>x+y)/a.length:null};
 const projCell=id=>{const v=proj(id,cur.sc);return v==null?'<td class="n"><span class="m">no line</span></td>':`<td class="n proj" data-id="${id}" tabindex="0">${f1(v)}</td>`};
-const ptsCell=(v,tt)=>`<td class="n"${tt?` title="${tt}"`:''}>${v==null?'<span class="m">–</span>':f1(v)}</td>`;
+function projSrc(id,w){
+  if(w===true)return[['Sportsbook lines',proj(id,cur.sc)],['FantasyPros',csvPts(id,w)[0]],['Fantasy Footballers',csvPts(id,w)[1]],['Sleeper',spProj(id)]].filter(x=>x[1]!=null);
+  const[a,b]=csvPts(id,w),g=w===false?S.ppg?.[P[id].k]:null;
+  return[['FantasyPros',a],['Fantasy Footballers'+(g!=null?' ('+g+' per game)':''),b]].filter(x=>x[1]!=null)}
+const avgProj=(id,w)=>{const a=projSrc(id,w);return a.length?a.reduce((q,x)=>q+x[1],0)/a.length:null};
+const avgPCell=(id,w)=>{const v=avgProj(id,w);return v==null?'<td class="n"><span class="m">–</span></td>':`<td class="n proj" data-kind="avg" data-id="${id}" data-w="${w}" tabindex="0">${f1(v)}</td>`};
 function cells(id,w){
-  const p=P[id],f=ffv(id,w),c=x=>`<td class="n">${chip(p.pos,x)}</td>`,v=avgRank(id,w),[fp,ff]=csvPts(id,w),g=S.ppg?.[p.k];
-  return`<td class="n avg">${v==null?'<span class="m">–</span>':v.toFixed(1)}</td>`+(w===true?projCell(id):'')+ptsCell(fp)+ptsCell(ff,w===false&&g!=null?g+' PPG':'')+(w===true?ptsCell(spProj(id)):'')+xCell(id,w)+usageCells(id,w)+c(fpv(id,w))+c(f?.c)+c(f?.j)+c(f?.m)+c(f?.a)}
+  const p=P[id],f=ffv(id,w),c=x=>`<td class="n">${chip(p.pos,x)}</td>`,v=avgRank(id,w);
+  return(w===true?projCell(id):'')+avgPCell(id,w)+xCell(id,w)+usageCells(id,w)+`<td class="n avg">${v==null?'<span class="m">–</span>':v.toFixed(1)}</td>`+c(fpv(id,w))+c(f?.c)+c(f?.j)+c(f?.m)+c(f?.a)}
 function pname(id){const p=P[id];return`<span class="pos ${p.pos}">${p.pos}</span><b>${p.n}</b> <span class="m">${p.t}</span>${p.inj?`<span class="inj">${p.inj}</span>`:''}${S.bye?.[p.k]==state.week?'<span class="inj">bye</span>':''}`}
-const colsFor=w=>[['avg','Blended avg','FantasyPros rank blended with the average of Jason, Mike and Andy, using the weight set on the Setup tab'],
+const colsFor=w=>[
   ...(w===true?[['proj','Proj (lines)','Projected points from sportsbook lines, scored with this league. Hover a number for the breakdown.']]:[]),
-  ['pfp',w===true?'FP proj':w==='D'?'FP season pts':'FP ROS pts','FantasyPros projected points, as exported (their scoring format)'],
-  ['pff',w===true?'FF proj':w==='D'?'FF season pts':'FF ROS pts','Fantasy Footballers projected points, as exported (their scoring format)'],
-  ...(w===true?[['spj','Sleeper proj','Sleeper projected stat line, scored with this league']]:[]),
-  ...(w==='D'?[]:[[w?'mu':'sosp',w?'Matchup':'Playoff SOS',w?'FantasyPros matchup rating out of 5 (5 is best). Hover a value for upside and bust':'FantasyPros playoff schedule rating out of 5 (5 is easiest). Hover a value for the full-season rating']]),
-  ...(w==='D'?[]:[['snap','Snap %','Share of team offensive snaps over the last 3 games, with the change from the earlier games'],['tch','Touches/G','Targets plus rushes per game over the last 3 games']]),
+  ['pavg',w===true?'Avg proj':w==='D'?'Avg season pts':'Avg ROS pts','Average of the available projections. Hover a number to see each source.'],
+  ...(w==='D'?[]:[[w?'mu':'sosp',w?'Matchup':'Playoff SOS',w?'FantasyPros matchup rating out of 5 (5 is best). Hover a value for upside and bust':'FantasyPros playoff schedule rating out of 5 (5 is easiest). Hover a value for the full-season rating'],
+    ['snap','Snap %','Share of team offensive snaps over the last 3 games. Hover for each game'],['tch','Touches/G','Targets plus rushes per game over the last 3 games. Hover for each game']]),
+  ['avg','Blended avg','FantasyPros rank blended with the average of Jason, Mike and Andy, using the weight set on the Setup tab'],
   ['fp','FantasyPros'],['c','FF Consensus'],['j','Jason'],['m','Mike'],['a','Andy']];
 function head(sortable,w=true){
   const th=(k,t,n,tt)=>{const on=pf.sort.k==k;return`<th class="${n?'n ':''}${sortable?'sort'+(on?' on':''):''}"${tt?` title="${tt}"`:''}${sortable?` onclick="setSort('${k}')"`:''}>${t}${sortable&&on?(pf.sort.d>0?' ▲':' ▼'):''}</th>`};
   return th('name','Player',0)+colsFor(w).map(([k,t,tt])=>th(k,t,1,tt)).join('')}
-function setSort(k){pf.sort=pf.sort.k==k?{k,d:-pf.sort.d}:{k,d:['proj','pfp','pff','spj','mu','sosp','snap','tch'].includes(k)?-1:1};S.pf=pf;save();render()}
+function setSort(k){pf.sort=pf.sort.k==k?{k,d:-pf.sort.d}:{k,d:['proj','pavg','mu','sosp','snap','tch'].includes(k)?-1:1};S.pf=pf;save();render()}
 const posIn=()=>[...POS,...(cur.slots.includes('K')?['K']:[]),...(cur.slots.includes('DEF')?['DEF']:[])];
 const stOf=id=>cur.mine.includes(id)?'mine':cur.taken.has(id)?'taken':'free';
 const stPill=id=>{const x=stOf(id);return`<span class="st ${x}">${{mine:'Mine',taken:'Taken',free:'Available'}[x]}</span>`};
 const sv=(id,w,k)=>{const f=ffv(id,w);if(k=='name')return P[id].n;if(k=='avg')return avgRank(id,w);if(k=='proj')return proj(id,cur.sc);
-  if(k=='mu')return S.xtra?.fpW?.[P[id].k]?.m;if(k=='sosp')return S.xtra?.fpR?.[P[id].k]?.p;if(k=='spj')return spProj(id);if(k=='snap')return S.usage?.[id]?.s;if(k=='tch'){const u=S.usage?.[id];return u?u.t+u.r:null}if(k=='pfp')return csvPts(id,w)[0];if(k=='pff')return csvPts(id,w)[1];return k=='fp'?fpv(id,w):f?.[k]};
+  if(k=='mu')return S.xtra?.fpW?.[P[id].k]?.m;if(k=='sosp')return S.xtra?.fpR?.[P[id].k]?.p;if(k=='spj')return spProj(id);if(k=='pavg')return avgProj(id,w);if(k=='snap')return S.usage?.[id]?.s;if(k=='tch'){const u=S.usage?.[id];return u?u.t+u.r:null}if(k=='pfp')return csvPts(id,w)[0];if(k=='pff')return csvPts(id,w)[1];return k=='fp'?fpv(id,w):f?.[k]};
 const tog=(k,t)=>`<button class="tog ${pf.st[k]?'on':''}" aria-pressed="${!!pf.st[k]}" onclick="pf.st.${k}=!pf.st.${k};S.pf=pf;save();render()">${t}</button>`;
 const NOLG='<div class="box">Add your Sleeper username on the Setup tab to get started.</div>';
 
@@ -413,13 +431,13 @@ function tipHTML(id){
   const rows=pr.rows.map(x=>{if(x.t)return`<div class="tr">${x.t.map(v=>`<span>${v}</span>`).join('')}</div>`;
     const o=x.o,atd=x.f=='atd';if(atd&&o.dv===false)dv=false;
     const im=o.p==null?'–':Math.round(o.p*100)+'%'+(atd?' score':' over');
-    return`<div class="tr"><span>${x.label}</span><span>${atd?'–':o.l}</span><span>${im}</span><span>${atd?x.e.toFixed(2)+' TD':x.e.toFixed(1)}</span><span>${x.pts.toFixed(1)}</span></div>`}).join('');
+    return`<div class="tr"><span>${x.label}</span><span>${atd?'–':o.l}</span><span>${im}</span><span>${atd?x.e.toFixed(2)+' TD':x.e.toFixed(1)}</span><span>${x.pts.toFixed(2)}</span></div>`}).join('');
   const n=Math.max(...pr.rows.map(x=>(x.o&&x.o.n)||0)),def=P[id].pos=='DEF',tl=S.teamLines?.[P[id].t];
   return`<b>${P[id].n}</b><div class="tr th"><span>Stat</span><span>Line</span><span>Implied</span><span>Expected</span><span>Pts</span></div>${rows}
   <div class="tr tot"><span>Projected total</span><span></span><span></span><span></span><span>${f1(pr.total)}</span></div>
   <div class="note">${def?`Defense: the opponent's implied score (${tl?tl.oppImp.toFixed(1):'–'}) comes from the game spread and total, then is converted with your league's points-allowed scoring. Sacks and turnovers use league averages. `:
   `${n?'Lines from '+n+' book'+(n>1?'s':'')+'. ':''}Implied % is the chance of going over the line (or scoring), with the bookmaker margin removed where both sides were priced. Expected values adjust each line for its over/under price.${dv?'':' Anytime TD odds include some bookmaker margin, so TD points may run slightly high.'} `}Scored with ${cur.name}.</div>`}
-function showTip(c){const t=$('#tip'),h=tipHTML(c.dataset.id);if(!h)return;t.innerHTML=h;t.style.display='block';
+function showTip(c){const t=$('#tip'),k=c.dataset.kind,h=k=='avg'?avgTip(c.dataset.id,c.dataset.w=='true'?true:c.dataset.w=='D'?'D':false):k=='use'?useTip(c.dataset.id):tipHTML(c.dataset.id);if(!h)return;t.innerHTML=h;t.style.display='block';
   const r=c.getBoundingClientRect(),w=t.offsetWidth,hh=t.offsetHeight;
   t.style.left=Math.min(Math.max(8,r.left+r.width/2-w/2),innerWidth-w-8)+'px';t.style.top=(r.top-hh-8<8?r.bottom+8:r.top-hh-8)+'px'}
 const hideTip=()=>{const t=$('#tip');if(t)t.style.display='none'};
@@ -445,7 +463,7 @@ function vPick(){
   <button class="tog ${w?'':'on'}" onclick="mode='ros';render()">Rest of season</button></div>
   <h2>${w?'Best pickups for this week':'Best pickups for rest of season'}</h2><p class="m">${waiverTxt(cur)}</p>
   <table><thead><tr>${head(false,w)}<th class="n">Lineup gain</th><th class="n" title="Adds across all Sleeper leagues in the last 24 hours">Trending adds</th><th>Drop</th></tr></thead><tbody>
-  ${cand.slice(0,15).map(c=>`<tr><td>${pname(c.id)}</td>${cells(c.id,w)}<td class="n g">+${f1(c.gain)}</td><td class="n">${trend[c.id]||'–'}</td><td>${c.drop?P[c.drop].n:'<span class="m">open spot</span>'}</td></tr>`).join('')||'<tr><td colspan="12" class="m">No upgrades found. Load rankings or lines on the Setup tab.</td></tr>'}</tbody></table>
+  ${cand.slice(0,15).map(c=>`<tr><td>${pname(c.id)}</td>${cells(c.id,w)}<td class="n g">+${f1(c.gain)}</td><td class="n">${trend[c.id]?trend[c.id].toLocaleString():'–'}</td><td>${dropTxt(c)}</td></tr>`).join('')||'<tr><td colspan="12" class="m">No upgrades found. Load rankings or lines on the Setup tab.</td></tr>'}</tbody></table>
   <p class="m">Gain = change in your best starting lineup if you add the player. ${w?'':'Rest of season uses average ranking converted to points per game, so values are estimates.'}</p></div>`}
 
 function vPlayers(w){
@@ -473,11 +491,13 @@ function vSetup(){
   <div class="row"><input id="fk" type="password" placeholder="FantasyPros API key" value="${S.fpKey||''}">
   <input id="fx" placeholder="Relay address (Cloudflare Worker URL)" style="min-width:300px" value="${S.fpProxy||''}">
   <select id="fs">${['PPR','HALF','STD'].map(x=>`<option ${x==(S.fpScoring||'PPR')?'selected':''}>${x}</option>`).join('')}</select>
-  <label class="m">Week <input id="fw" type="number" min="1" max="18" style="width:70px" value="${S.fpWeek||state.week||''}"></label></div>
+  <label class="m">Week <input id="fw" type="number" min="1" max="18" style="width:70px" value="${state.week||''}"></label></div>
   <div class="row"><button class="pri" onclick="fetchFP(true)">Refresh this week</button><button class="pri" onclick="fetchFP(false)">Refresh rest of season</button>
   <span class="m">Requests used today: ${used} / 50</span></div><p class="m" id="fpMsg"></p></div>
   <div class="box"><h2>Fantasy Footballers (CSV)</h2><p class="m">Export from their site and select all files for a slot at once (QB, RB, WR, TE, plus Kicker and Defense if your leagues use them). Ranks for Jason, Mike, Andy, and the consensus are shown per player, along with their projected points when the file includes them.</p>
   ${sl.slice(0,2).map(r=>up(r)).join('')}</div>
+  <div class="box"><h2>Week</h2><p class="m">Sleeper reports week ${state.raw||'?'}. FantasyPros pulls, Sleeper projections, usage trends, and bye weeks all use the week below. If you set a later week, the app goes back to Sleeper's week once Sleeper rolls over.</p>
+  <div class="row"><input id="wkIn" type="number" min="1" max="18" value="${state.week||''}" style="width:80px" aria-label="Week"><button class="pri" onclick="setWeek()">Set week</button></div></div>
   <div class="box"><h2>Draft rankings</h2><p class="m">Preseason or draft-day rankings for the Draft tab. They stay separate from your rest-of-season rankings. Overall or by-position files both work. FantasyPros files that include a bye week column also fill in bye weeks.</p>
   ${up(['ffD','Fantasy Footballers draft rankings'])}${up(['fpD','FantasyPros draft rankings'])}</div>
   <div class="box"><h2>FantasyPros (CSV)</h2><p class="m">Export each position and select all files for a slot at once, including K and DST if your leagues use them. Projected points come from the PROJ. FPTS column.</p>${sl.slice(2).map(r=>up(r)).join('')}</div>
@@ -504,14 +524,16 @@ const injured=lg=>lg.mine.filter(id=>P[id]&&(OUTS.includes(P[id].inj)||P[id].inj
 function injBox(L){const inj=injured(cur);if(!inj.length)return'';const st=new Set(L.st.map(x=>x.id));
   return`<div class="box alert"><h2>Injury watch</h2>${inj.map(id=>`<p>${pname(id)} <span class="m">${st.has(id)?'in your lineup':'on your bench'}</span></p>`).join('')}</div>`}
 function waiverTxt(lg){const s=lg.set||{},m=lg.teams.find(t=>t.rid==lg.rid)?.set||{};
-  if(s.waiver_budget>0)return`FAAB: $${s.waiver_budget-(m.waiver_budget_used||0)} left of $${s.waiver_budget}`;
+  if(s.waiver_type==2||(s.waiver_type==null&&s.waiver_budget>0))return`FAAB: $${s.waiver_budget-(m.waiver_budget_used||0)} left of $${s.waiver_budget}`;
   return m.waiver_position!=null?`Waiver priority: ${m.waiver_position} of ${lg.teams.length}`:''}
+const canDrop=id=>{const i=P[id].inj;return!(i&&i!='IR')&&S.bye?.[P[id].k]!=state.week};
+const dropTxt=c=>c.drop?P[c.drop].n:c.nodrop?'<span class="m">no safe drop</span>':'<span class="m">open spot</span>';
 function picksFor(w){
   const base=lineup(cur.mine,w),cand=[];
   const fa=Object.keys(P).filter(id=>!cur.taken.has(id)&&val(id,w)>0);
   for(const pos of posIn())fa.filter(id=>P[id].pos==pos).sort((a,b)=>val(b,w)-val(a,w)).slice(0,15).forEach(id=>{
     const n=lineup([...cur.mine,id],w),gain=n.total-base.total;
-    if(gain>.05){const drop=[...n.bench].reverse()[0];cand.push({id,gain,drop:drop&&drop.id})}});
+    if(gain>.05){const drop=[...n.bench].reverse().find(x=>canDrop(x.id));cand.push({id,gain,drop:drop&&drop.id,nodrop:!drop&&n.bench.length>0})}});
   cand.sort((a,b)=>b.gain-a.gain);return{base,cand}}
 function withLg(lg,f){const o=cur;cur=lg;try{return f()}finally{cur=o}}
 
@@ -521,7 +543,7 @@ const xCell=(id,w)=>{if(w==='D')return'';const x=S.xtra?.[w?'fpW':'fpR']?.[P[id]
 function spProj(id){const o=S.sp?.[id];if(!o||!cur)return null;let t=0;for(const k in o)if(cur.sc[k]!=null)t+=o[k]*cur.sc[k];return t>0?t:null}
 async function fetchSP(){
   const out=$('#spMsg');if(!leagues.length)return out.textContent='Load your leagues first.';
-  const wk=S.fpWeek||state.week,keys=new Set(leagues.flatMap(l=>Object.keys(l.sc||{})));out.textContent='Loading…';
+  const wk=state.week,keys=new Set(leagues.flatMap(l=>Object.keys(l.sc||{})));out.textContent='Loading…';
   try{const sp={};
     await Promise.all(ALLPOS.map(async pos=>{
       const r=await fetch(`https://api.sleeper.app/projections/nfl/${state.season}/${wk}?season_type=regular&position[]=${pos}`);
@@ -536,9 +558,13 @@ async function fetchSP(){
 /* ---------- usage trends (Sleeper stats) ---------- */
 const usageCells=(id,w)=>{if(w==='D')return'';const u=S.usage?.[id],dash='<td class="n"><span class="m">–</span></td>';
   if(!u)return dash+dash;
-  const d=u.d==null?'':`<span class="${u.d>=.08?'g':u.d<=-.08?'b':'m'}"> ${u.d>=0?'+':''}${Math.round(u.d*100)}</span>`;
-  const tt=`Last ${u.n} game${u.n>1?'s':''}: ${u.t.toFixed(1)} targets and ${u.r.toFixed(1)} rushes per game`;
-  return`<td class="n" title="${tt}">${u.s==null?'<span class="m">–</span>':Math.round(u.s*100)+'%'}${d}</td><td class="n" title="${tt}">${(u.t+u.r).toFixed(1)}</td>`};
+  const d=u.d==null?'':`<span class="sub ${u.d>=.08?'g':u.d<=-.08?'b':'m'}">${u.d>=0?'+':''}${Math.round(u.d*100)} vs prior</span>`,at=`class="n proj" data-kind="use" data-id="${id}" tabindex="0"`;
+  return`<td ${at}>${u.s==null?'<span class="m">–</span>':Math.round(u.s*100)+'%'}${d}</td><td ${at}>${(u.t+u.r).toFixed(1)}</td>`};
+function useTip(id){const u=S.usage?.[id];if(!u)return'';
+  const rows=(u.g||[]).map(g=>`<div class="tr2"><span>Week ${g.w}</span><span>${g.p==null?'–':Math.round(g.p*100)+'% snaps'}, ${g.tg||0} tgt, ${g.ra||0} rush</span></div>`).join('');
+  return`<b>${P[id].n}</b>${rows}<div class="tr2 tot"><span>Average of last ${u.n}</span><span>${u.s==null?'–':Math.round(u.s*100)+'% snaps'}, ${u.t.toFixed(1)} tgt, ${u.r.toFixed(1)} rush</span></div>${u.d==null?'':`<div class="tr2"><span>Snap change</span><span>${u.d>=0?'+':''}${Math.round(u.d*100)} points, latest game vs the earlier ones</span></div>`}<div class="note">Snap % is the share of the team's offensive snaps. Touches are targets plus rushes.</div>`}
+function avgTip(id,w){const a=projSrc(id,w),v=avgProj(id,w);
+  return`<b>${P[id].n}</b>${a.map(x=>`<div class="tr2"><span>${x[0]}</span><span>${f1(x[1])}</span></div>`).join('')}<div class="tr2 tot"><span>Average of ${a.length}</span><span>${f1(v)}</span></div><div class="note">${w===true?`Sportsbook lines and Sleeper use ${cur.name} scoring. FantasyPros and Fantasy Footballers use the scoring of their exports.`:'Each site total uses its own scoring format.'}</div>`}
 async function fetchUsage(){
   const out=$('#useMsg'),last=(state.week||0)-1,wks=[last,last-1,last-2].filter(w=>w>=1);
   if(!wks.length)return out.textContent='Load your leagues first, or wait until week 2.';
@@ -552,13 +578,15 @@ async function fetchUsage(){
     const res={};
     for(const id in by){if(!P[id])continue;const e=by[id].filter(x=>x.sn>0||x.tg>0||x.ra>0).sort((a,b)=>b.w-a.w);if(!e.length)continue;
       const sn=e.filter(x=>x.sn>0&&x.ts>0),pct=a=>a.reduce((q,x)=>q+x.sn,0)/a.reduce((q,x)=>q+x.ts,0);
-      res[id]={s:sn.length?pct(sn):null,d:sn.length>1?sn[0].sn/sn[0].ts-pct(sn.slice(1)):null,n:e.length,
+      res[id]={g:e.map(x=>({w:x.w,p:x.ts>0&&x.sn>0?x.sn/x.ts:null,tg:x.tg,ra:x.ra})),s:sn.length?pct(sn):null,d:sn.length>1?sn[0].sn/sn[0].ts-pct(sn.slice(1)):null,n:e.length,
         t:e.reduce((q,x)=>q+(x.tg||0),0)/e.length,r:e.reduce((q,x)=>q+(x.ra||0),0)/e.length}}
     if(!Object.keys(res).length)throw Error(`got ${rows} rows but no usage fields. Sample fields: ${Object.keys(sample||{}).slice(0,15).join(', ')||'none'}`);
     const snaps=Object.values(res).filter(u=>u.s!=null).length;
     S.usage=res;S.upd.usage=new Date().toISOString();save();render();
     $('#useMsg').textContent=`Loaded ${Object.keys(res).length} players from weeks ${wks.reverse().join(', ')}; ${snaps} have snap data.`;
   }catch(e){out.textContent='Usage error: '+e.message}}
+
+function setWeek(){const v=+$('#wkIn').value;if(!v)return;S.weekSet={w:v,base:state.raw};state.week=v;save();$('#wk').textContent=`season ${state.season}, week ${v}`;render()}
 
 /* ---------- all leagues ---------- */
 function vAll(){
@@ -568,7 +596,7 @@ function vAll(){
     return`<div class="box"><h2>${lg.name}</h2><div class="row"><span class="figure">${f1(L.total)}</span><span class="m">projected points this week</span></div>
     <p class="m">${waiverTxt(lg)}</p>
     ${inj.length?`<p class="b">Injury watch: ${inj.map(id=>P[id].n+' ('+(P[id].inj||'bye')+')').join(', ')}</p>`:'<p class="m">No injury flags on your roster.</p>'}
-    <table class="mini"><thead><tr><th>Top pickups</th><th class="n">Gain</th><th>Drop</th></tr></thead><tbody>${top.map(c=>`<tr><td>${pname(c.id)}</td><td class="n g">+${f1(c.gain)}</td><td>${c.drop?P[c.drop].n:'<span class="m">open spot</span>'}</td></tr>`).join('')||'<tr><td colspan="3" class="m">No upgrades found.</td></tr>'}</tbody></table>
+    <table class="mini"><thead><tr><th>Top pickups</th><th class="n">Gain</th><th>Drop</th></tr></thead><tbody>${top.map(c=>`<tr><td>${pname(c.id)}</td><td class="n g">+${f1(c.gain)}</td><td>${dropTxt(c)}</td></tr>`).join('')||'<tr><td colspan="3" class="m">No upgrades found.</td></tr>'}</tbody></table>
     <p><button onclick="cur=leagues[${i}];$('#lg').value=${i};tab='lineup';render()">Open league</button></p></div>`})).join('')+`</div>`}
 
 /* ---------- trades ---------- */
