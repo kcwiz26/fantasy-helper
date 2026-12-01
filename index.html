@@ -569,7 +569,7 @@ async function fetchSP(){
 /* ---------- usage trends (Sleeper stats) ---------- */
 const usageCells=(id,w)=>{if(w==='D')return'';const u=S.usage?.[id],dash='<td class="n"><span class="m">–</span></td>';
   if(!u)return dash+dash;
-  const d=u.d==null?'':`<span class="sub ${u.d>=.08?'g':u.d<=-.08?'b':'m'}">${u.d>=0?'+':''}${Math.round(u.d*100)} vs prior</span>`,at=`class="n proj" data-kind="use" data-id="${id}" tabindex="0"`;
+  const d=u.d==null?'':`<span class="sub ${u.d>=.08?'g':u.d<=-.08?'b':'m'}">${u.d>=0?'+':''}${Math.round(u.d*100)}</span>`,at=`class="n proj" data-kind="use" data-id="${id}" tabindex="0"`;
   return`<td ${at}>${u.s==null?'<span class="m">–</span>':Math.round(u.s*100)+'%'}${d}</td><td ${at}>${(u.t+u.r).toFixed(1)}</td>`};
 function useTip(id){const u=S.usage?.[id];if(!u)return'';
   const rows=(u.g||[]).map(g=>`<div class="tr2"><span>Week ${g.w}</span><span>${g.p==null?'–':Math.round(g.p*100)+'% snaps'}, ${g.tg||0} tgt, ${g.ra||0} rush</span></div>`).join('');
