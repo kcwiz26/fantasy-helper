@@ -97,8 +97,19 @@ input::placeholder{color:var(--color-muted)}
 .m{font-size:var(--text-sm);color:var(--color-muted)}
 .g{color:var(--color-live)}.b{color:var(--color-error)}
 .figure{font-family:var(--font-outlier);font-variant-numeric:tabular-nums;font-size:var(--text-3xl);line-height:1.1}
-.split{display:grid;grid-template-columns:minmax(0,1fr) 16rem;gap:var(--gap-columns);align-items:start}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 14rem;gap:var(--gap-columns);align-items:start}
 .rail{position:sticky;top:var(--space-md)}
+.grp{margin-bottom:var(--space-lg)}
+.grp h3{margin-bottom:var(--space-sm);font-size:var(--text-lg)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:var(--space-md);align-items:stretch}
+.cards .box{margin:0}
+.field{display:grid;gap:var(--space-2xs);margin-block:var(--space-sm)}
+.field b{font-weight:500}
+input[type=file]{width:100%;min-height:0;padding:var(--space-xs);font-size:var(--text-xs);color:var(--color-muted)}
+input[type=file]::file-selector-button{margin-right:var(--space-sm);padding:var(--space-3xs) var(--space-sm);font:inherit;color:var(--color-ink);background:var(--color-paper-3);border:var(--rule-hair) solid var(--color-rule-2);border-radius:var(--radius-pill);cursor:pointer}
+.row input:not([type=range]):not([type=number]){flex:1 1 12rem;min-width:0}
+.row input[type=number]{width:5.5rem}
+.row input[type=range]{flex:1 1 12rem;min-height:0;padding:0}
 .setup{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr));gap:var(--space-md);align-items:start}
 .setup .box{margin:0}
 table{width:100%;min-width:1040px;border-collapse:collapse;font-size:var(--text-sm)}
@@ -106,7 +117,7 @@ th{padding:var(--space-xs) var(--space-sm);font-size:var(--text-xs);font-weight:
 td{padding:var(--space-xs) var(--space-sm);border-bottom:var(--rule-hair) solid var(--color-rule)}
 tbody tr:hover td{background:var(--color-paper-3)}
 td.n,th.n{text-align:right}
-td.n{font-family:var(--font-outlier);font-variant-numeric:tabular-nums}
+td.n{font-family:var(--font-outlier);font-variant-numeric:tabular-nums;white-space:nowrap}
 td:first-child,th:first-child{position:sticky;left:0;z-index:var(--z-base);white-space:nowrap;background:var(--color-paper-2);box-shadow:1px 0 0 var(--color-rule)}
 th.sort{cursor:pointer;user-select:none}
 th.sort:hover,th.sort.on{color:var(--color-ink)}
@@ -117,13 +128,13 @@ td.proj{color:var(--color-ink);cursor:help;text-decoration:underline dotted;text
 .t2{color:var(--color-accent);border-color:var(--color-accent)}
 .t3{background:var(--color-paper-3)}.t4{color:var(--color-muted)}.t5{color:var(--color-muted);border-color:transparent}
 .pos{display:inline-block;min-width:32px;margin-right:var(--space-xs);padding:0 var(--space-2xs);font-family:var(--font-outlier);font-size:var(--text-xs);text-align:center;color:var(--color-muted);border:var(--rule-hair) solid var(--color-rule-2);border-radius:var(--radius-pill)}
-.slot{display:inline-block;min-width:56px;margin-right:var(--space-sm);font-family:var(--font-outlier);font-size:var(--text-xs);color:var(--color-accent)}
+.slot{display:inline-block;min-width:44px;margin-right:var(--space-xs);font-family:var(--font-outlier);font-size:var(--text-xs);color:var(--color-accent)}
 .inj{margin-left:var(--space-xs);font-family:var(--font-outlier);font-size:var(--text-xs);color:var(--color-error)}
 .st{padding:var(--space-3xs) var(--space-sm);font-size:var(--text-xs);border:var(--rule-hair) solid var(--color-rule-2);border-radius:var(--radius-pill);color:var(--color-muted)}
 .st.mine{color:var(--color-accent);border-color:var(--color-accent)}.st.free{color:var(--color-live);border-color:var(--color-live)}
 .alert{border-color:var(--color-error)}
 table.mini{min-width:0}
-.sub{display:block;font-size:var(--text-xs)}
+.sub{display:block;white-space:nowrap;font-size:var(--text-xs)}
 .skel i{display:block;height:20px;margin:var(--space-sm) 0;border-radius:var(--radius-card);background:linear-gradient(90deg,var(--color-paper-3),var(--color-rule),var(--color-paper-3));background-size:200% 100%;animation:sk 1.2s var(--ease-in-out) infinite}
 @keyframes sk{from{background-position:200% 0}to{background-position:-200% 0}}
 #tip{position:fixed;z-index:var(--z-tooltip);display:none;width:min(390px,92vw);padding:var(--space-sm) var(--space-md);font-size:var(--text-xs);line-height:1.4;color:var(--color-ink);background:var(--color-paper-3);border:var(--rule-hair) solid var(--color-rule-2);border-radius:var(--radius-card);pointer-events:none}
@@ -406,7 +417,7 @@ const avgPCell=(id,w)=>{const v=avgProj(id,w);return v==null?'<td class="n"><spa
 function cells(id,w){
   const p=P[id],f=ffv(id,w),c=x=>`<td class="n">${chip(p.pos,x)}</td>`,v=avgRank(id,w);
   return(w===true?projCell(id):'')+avgPCell(id,w)+xCell(id,w)+usageCells(id,w)+`<td class="n avg">${v==null?'<span class="m">–</span>':v.toFixed(1)}</td>`+c(fpv(id,w))+c(f?.c)+c(f?.j)+c(f?.m)+c(f?.a)}
-function pname(id){const p=P[id];return`<span class="pos ${p.pos}">${p.pos}</span><b>${p.n}</b> <span class="m">${p.t}</span>${p.inj?`<span class="inj">${p.inj}</span>`:''}${S.bye?.[p.k]==state.week?'<span class="inj">bye</span>':''}`}
+function pname(id){const p=P[id];return`<span class="pos ${p.pos}">${p.pos}</span><b>${p.n}</b> <span class="m">${p.t}</span>${p.inj?`<span class="inj" title="${p.inj}">${{Questionable:'Q',Doubtful:'D',Out:'OUT'}[p.inj]||p.inj}</span>`:''}${S.bye?.[p.k]==state.week?'<span class="inj">bye</span>':''}`}
 const colsFor=w=>[
   ...(w===true?[['proj','Proj (lines)','Projected points from sportsbook lines, scored with this league. Hover a number for the breakdown.']]:[]),
   ['pavg',w===true?'Avg proj':w==='D'?'Avg season pts':'Avg ROS pts','Average of the available projections. Hover a number to see each source.'],
@@ -481,39 +492,41 @@ function vPlayers(w){
   <table><thead><tr>${head(true,w)}<th>Status</th></tr></thead><tbody>${ids.map(id=>`<tr><td>${pname(id)}</td>${cells(id,w)}<td>${stPill(id)}</td></tr>`).join('')||'<tr><td colspan="12" class="m">No players match. Check the filters or load rankings on the Setup tab.</td></tr>'}</tbody></table></div>`}
 
 function vSetup(){
-  const sl=[['ffW','Fantasy Footballers, this week (select all position files)'],['ffR','Fantasy Footballers, rest of season (select all files)'],['fpW','FantasyPros CSV, this week'],['fpR','FantasyPros CSV, rest of season']];
   const used=S.fpCalls&&S.fpCalls.d==new Date().toISOString().slice(0,10)?S.fpCalls.n:0;
-  return`<div class="setup"><div class="box"><h2>Sleeper</h2><div class="row"><input id="u" placeholder="Sleeper username" value="${S.user||''}">
-  <button class="pri" onclick="S.user=$('#u').value.trim();save();boot()">Load leagues</button><span class="m">${leagues.length?leagues.length+' leagues loaded':''}</span></div></div>
-  <div class="box"><h2>Ranking blend</h2><p class="m">Sets how the "Blended avg" column weighs FantasyPros against the Fantasy Footballers (the average of Jason, Mike and Andy). It also drives the lineup and pickup suggestions. If only one source ranks a player, that source is used alone.</p>
-  <div class="row"><input id="wt" type="range" min="0" max="100" step="5" value="${Math.round((S.fpWeight??.5)*100)}" oninput="setWt(this.value)" onchange="auto()" style="min-width:240px;padding:4px"><b id="wtl">${wtLabel()}</b></div></div>
-  <div class="box"><h2>FantasyPros (API)</h2><p class="m">Each refresh uses 4 requests (QB, RB, WR, TE). Your limit is 50 per day.</p>
-  <div class="row"><input id="fk" type="password" placeholder="FantasyPros API key" value="${S.fpKey||''}">
-  <input id="fx" placeholder="Relay address (Cloudflare Worker URL)" style="min-width:300px" value="${S.fpProxy||''}">
-  <select id="fs">${['PPR','HALF','STD'].map(x=>`<option ${x==(S.fpScoring||'PPR')?'selected':''}>${x}</option>`).join('')}</select>
-  <label class="m">Week <input id="fw" type="number" min="1" max="18" style="width:70px" value="${state.week||''}"></label></div>
-  <div class="row"><button class="pri" onclick="fetchFP(true)">Refresh this week</button><button class="pri" onclick="fetchFP(false)">Refresh rest of season</button>
-  <span class="m">Requests used today: ${used} / 50</span></div><p class="m" id="fpMsg"></p></div>
-  <div class="box"><h2>Fantasy Footballers (CSV)</h2><p class="m">Export from their site and select all files for a slot at once (QB, RB, WR, TE, plus Kicker and Defense if your leagues use them). Ranks for Jason, Mike, Andy, and the consensus are shown per player, along with their projected points when the file includes them.</p>
-  ${sl.slice(0,2).map(r=>up(r)).join('')}</div>
-  <div class="box"><h2>Week</h2><p class="m">Sleeper reports week ${state.raw||'?'}. FantasyPros pulls, Sleeper projections, usage trends, and bye weeks all use the week below. If you set a later week, the app goes back to Sleeper's week once Sleeper rolls over.</p>
-  <div class="row"><input id="wkIn" type="number" min="1" max="18" value="${state.week||''}" style="width:80px" aria-label="Week"><button class="pri" onclick="setWeek()">Set week</button></div></div>
-  <div class="box"><h2>Draft rankings</h2><p class="m">Preseason or draft-day rankings for the Draft tab. They stay separate from your rest-of-season rankings. Overall or by-position files both work. FantasyPros files that include a bye week column also fill in bye weeks.</p>
-  ${up(['ffD','Fantasy Footballers draft rankings'])}${up(['fpD','FantasyPros draft rankings'])}</div>
-  <div class="box"><h2>FantasyPros (CSV)</h2><p class="m">Export each position and select all files for a slot at once, including K and DST if your leagues use them. Projected points come from the PROJ. FPTS column.</p>${sl.slice(2).map(r=>up(r)).join('')}</div>
-  <div class="box"><h2>Usage trends</h2><p class="m">Snap share, targets, and rushes over the last three games, from Sleeper's stats. Adds Snap % and Touches/G columns. Uses an unofficial Sleeper endpoint.</p>
-  <div class="row"><button class="pri" onclick="fetchUsage()">Refresh usage</button></div><p class="m" id="useMsg">${S.upd.usage?'Last loaded '+fmt(S.upd.usage)+' for '+Object.keys(S.usage).length+' players.':''}</p></div>
-  <div class="box"><h2>Sleeper projections</h2><p class="m">Sleeper's own projected stat lines for the week, scored with each league's exact rules. Uses an unofficial Sleeper endpoint, so it may stop working without notice.</p>
-  <div class="row"><button class="pri" onclick="fetchSP()">Refresh projections</button></div><p class="m" id="spMsg">${S.upd.sp?'Last loaded '+fmt(S.upd.sp)+' for '+Object.keys(S.sp).length+' players.':''}</p></div>
-  <div class="box"><h2>Sportsbook lines</h2><p class="m">Free key at the-odds-api.com. Each refresh uses about 7 credits per game (player props and kicker lines) plus 2 for team lines used to project defenses, so refresh only when you want fresh numbers.</p>
-  <div class="row"><input id="ok" type="password" placeholder="Odds API key" value="${S.odds||''}" onchange="S.odds=this.value.trim();save()">
+  return`<section class="grp"><h3>Your leagues</h3><div class="cards">
+  <div class="box"><h2>Sleeper</h2><p class="m">Your username loads every league, roster, and scoring setup.</p>
+  <div class="row"><input id="u" placeholder="Sleeper username" value="${S.user||''}" aria-label="Sleeper username"><button class="pri" onclick="S.user=$('#u').value.trim();save();boot()">Load leagues</button></div>
+  <p class="m">${leagues.length?leagues.length+' leagues loaded':''}</p></div>
+  <div class="box"><h2>Week</h2><p class="m">Sleeper reports week ${state.raw||'?'}. FantasyPros pulls, Sleeper data, and bye weeks use the week below. If you set a later week, the app goes back to Sleeper's week once Sleeper rolls over.</p>
+  <div class="row"><input id="wkIn" type="number" min="1" max="18" value="${state.week||''}" aria-label="Week"><button class="pri" onclick="setWeek()">Set week</button></div></div>
+  <div class="box"><h2>Ranking blend</h2><p class="m">Sets how the Blended avg column weighs FantasyPros against the Fantasy Footballers (the average of Jason, Mike and Andy). It also drives lineup and pickup suggestions. If only one source ranks a player, that source is used alone.</p>
+  <div class="row"><input id="wt" type="range" min="0" max="100" step="5" value="${Math.round((S.fpWeight??.5)*100)}" oninput="setWt(this.value)" onchange="auto()" aria-label="FantasyPros weight"></div><p class="m" id="wtl">${wtLabel()}</p></div></div></section>
+  <section class="grp"><h3>Rankings from files</h3><div class="cards">
+  <div class="box"><h2>Fantasy Footballers</h2><p class="m">Export from their site and select all files for a slot at once (QB, RB, WR, TE, plus Kicker and Defense if your leagues use them). Jason, Mike, Andy, and the consensus are shown per player, with projected points when the file has them.</p>
+  ${up(['ffW','This week'])}${up(['ffR','Rest of season'])}</div>
+  <div class="box"><h2>FantasyPros</h2><p class="m">Export each position and select all files for a slot at once, including K and DST if your leagues use them. Projected points come from the PROJ. FPTS column.</p>
+  ${up(['fpW','This week'])}${up(['fpR','Rest of season'])}</div>
+  <div class="box"><h2>Draft rankings</h2><p class="m">Preseason or draft-day rankings for the Draft tab, kept apart from your rest-of-season rankings. Overall or by-position files both work. A bye week column in a FantasyPros file also fills in bye weeks.</p>
+  ${up(['ffD','Fantasy Footballers'])}${up(['fpD','FantasyPros'])}</div></div></section>
+  <section class="grp"><h3>Live data</h3><div class="cards">
+  <div class="box"><h2>Sleeper data</h2><p class="m">One button refreshes Sleeper's projected stats (scored with each league's rules) and snap and target usage for the last three games. Both use unofficial Sleeper endpoints, so they may stop working without notice.</p>
+  <div class="row"><button class="pri" onclick="fetchSleeper()">Refresh Sleeper data</button></div>
+  <p class="m" id="slMsg">${S.upd.sp||S.upd.usage?`Projections loaded ${fmt(S.upd.sp)} (${Object.keys(S.sp).length} players). Usage loaded ${fmt(S.upd.usage)} (${Object.keys(S.usage).length} players).`:''}</p></div>
+  <div class="box"><h2>Sportsbook lines</h2><p class="m">Free key at the-odds-api.com. Each refresh uses about 7 credits per game (player props and kicker lines) plus 2 for the team lines that project defenses, so refresh only when you want fresh numbers.</p>
+  <div class="row"><input id="ok" type="password" placeholder="Odds API key" value="${S.odds||''}" onchange="S.odds=this.value.trim();save()" aria-label="Odds API key">
   <button class="pri" onclick="S.odds=$('#ok').value.trim();save();fetchLines()">Refresh lines</button></div>
   <p class="m" id="oddsMsg">${S.upd.lines?`Last loaded ${fmt(S.upd.lines)} for ${Object.keys(S.lines).length} players.`+(S.oddsLeft?` Credits left: ${S.oddsLeft}`:''):''}</p></div>
-  <div class="box"><h2>Sync across devices</h2><p class="m">Saves rankings and lines to a private GitHub gist so your phone sees what you loaded on desktop. Make a token at github.com/settings/tokens (classic), check only the <b>gist</b> box, and paste it on each device. API keys are not synced.</p>
-  <div class="row"><input id="gh" type="password" placeholder="GitHub token" value="${S.gh||''}">
+  <div class="box"><h2>FantasyPros API</h2><p class="m">Each refresh uses 4 requests (QB, RB, WR, TE) of your 50 per day. A free key returns only partial lists, so the CSV files above are the better source.</p>
+  <div class="row"><input id="fk" type="password" placeholder="FantasyPros API key" value="${S.fpKey||''}" aria-label="FantasyPros API key"><input id="fx" placeholder="Relay address (Cloudflare Worker URL)" value="${S.fpProxy||''}" aria-label="Relay address">
+  <select id="fs" aria-label="Scoring">${['PPR','HALF','STD'].map(x=>`<option ${x==(S.fpScoring||'PPR')?'selected':''}>${x}</option>`).join('')}</select>
+  <input id="fw" type="number" min="1" max="18" value="${state.week||''}" aria-label="Week"></div>
+  <div class="row"><button class="pri" onclick="fetchFP(true)">Refresh this week</button><button class="pri" onclick="fetchFP(false)">Refresh rest of season</button></div>
+  <p class="m">Requests used today: ${used} of 50</p><p class="m" id="fpMsg"></p></div></div></section>
+  <section class="grp"><h3>Sync</h3><div class="cards"><div class="box"><h2>Sync across devices</h2><p class="m">Saves rankings and lines to a private GitHub gist so your phone sees what you loaded on desktop. Make a token at github.com/settings/tokens (classic), check only the <b>gist</b> box, and paste it on each device. API keys are not synced.</p>
+  <div class="row"><input id="gh" type="password" placeholder="GitHub token" value="${S.gh||''}" aria-label="GitHub token">
   <button class="pri" onclick="doSync('push')">Save to GitHub</button><button onclick="doSync('pull')">Load from GitHub</button></div>
-  <p class="m" id="syncMsg">${S.gh?'Changes sync automatically after each upload or refresh.':''}</p></div></div>`}
-const up=([k,t])=>`<div class="row"><b style="min-width:300px">${t}</b><input type="file" accept=".csv" multiple onchange="upload('${k}',this.files)"><span class="m">${S.ranks[k]?Object.keys(S.ranks[k]).length+' players, updated '+fmt(S.upd[k]):'not loaded'}</span></div>`;
+  <p class="m" id="syncMsg">${S.gh?'Changes sync automatically after each upload or refresh.':''}</p></div></div></section>`}
+const up=([k,t])=>`<div class="field"><b>${t}</b><input type="file" accept=".csv" multiple onchange="upload('${k}',this.files)" aria-label="${t} CSV files"><span class="m">${S.ranks[k]?Object.keys(S.ranks[k]).length+' players, updated '+fmt(S.upd[k]):'not loaded'}</span></div>`;
 const updStrip=()=>`<dl class="stamps"><div><dt>FantasyPros</dt><dd>week ${fmt(S.upd.fpW)}</dd><dd>ROS ${fmt(S.upd.fpR)}</dd></div><div><dt>Footballers</dt><dd>week ${fmt(S.upd.ffW)}</dd><dd>ROS ${fmt(S.upd.ffR)}</dd></div><div><dt>Lines</dt><dd>${fmt(S.upd.lines)}</dd></div><div><dt>Sleeper</dt><dd>${fmt(S.upd.sp)}</dd></div><div><dt>Usage</dt><dd>${fmt(S.upd.usage)}</dd></div><div><dt>Draft ranks</dt><dd>${fmt(S.upd.fpD||S.upd.ffD)}</dd></div></dl>`;
 
 /* ---------- injuries, waivers, trending ---------- */
@@ -522,7 +535,7 @@ const SKEL='<div class="box skel" role="status" aria-label="Loading"><i></i><i><
 const OUTS=['Out','IR','Doubtful','Sus','PUP','NA'];
 const injured=lg=>lg.mine.filter(id=>P[id]&&(OUTS.includes(P[id].inj)||P[id].inj=='Questionable'||S.bye?.[P[id].k]==state.week));
 function injBox(L){const inj=injured(cur);if(!inj.length)return'';const st=new Set(L.st.map(x=>x.id));
-  return`<div class="box alert"><h2>Injury watch</h2>${inj.map(id=>`<p>${pname(id)} <span class="m">${st.has(id)?'in your lineup':'on your bench'}</span></p>`).join('')}</div>`}
+  return`<div class="box alert"><h2>Injury watch</h2>${inj.map(id=>`<p>${pname(id)} <span class="m">${P[id].inj||'bye week'}, ${st.has(id)?'in your lineup':'on your bench'}</span></p>`).join('')}</div>`}
 function waiverTxt(lg){const s=lg.set||{},m=lg.teams.find(t=>t.rid==lg.rid)?.set||{};
   if(s.waiver_type==2||(s.waiver_type==null&&s.waiver_budget>0))return`FAAB: $${s.waiver_budget-(m.waiver_budget_used||0)} left of $${s.waiver_budget}`;
   return m.waiver_position!=null?`Waiver priority: ${m.waiver_position} of ${lg.teams.length}`:''}
@@ -542,18 +555,16 @@ const xCell=(id,w)=>{if(w==='D')return'';const x=S.xtra?.[w?'fpW':'fpR']?.[P[id]
   return`<td class="n"${tt?` title="${tt}"`:''}>${v==null?'<span class="m">–</span>':v+'/5'}</td>`};
 function spProj(id){const o=S.sp?.[id];if(!o||!cur)return null;let t=0;for(const k in o)if(cur.sc[k]!=null)t+=o[k]*cur.sc[k];return t>0?t:null}
 async function fetchSP(){
-  const out=$('#spMsg');if(!leagues.length)return out.textContent='Load your leagues first.';
-  const wk=state.week,keys=new Set(leagues.flatMap(l=>Object.keys(l.sc||{})));out.textContent='Loading…';
-  try{const sp={};
-    await Promise.all(ALLPOS.map(async pos=>{
-      const r=await fetch(`https://api.sleeper.app/projections/nfl/${state.season}/${wk}?season_type=regular&position[]=${pos}`);
-      if(!r.ok)throw Error('HTTP '+r.status);
-      for(const x of await r.json()){if(!x.stats||!x.player_id)continue;const o={};
-        for(const k in x.stats)if(keys.has(k)&&typeof x.stats[k]=='number')o[k]=x.stats[k];
-        if(Object.keys(o).length)sp[x.player_id]=o}}));
-    if(!Object.keys(sp).length)throw Error('no projections returned');
-    S.sp=sp;S.upd.sp=new Date().toISOString();save();render();$('#spMsg').textContent=`Loaded ${Object.keys(sp).length} players for week ${wk}.`;
-  }catch(e){out.textContent='Sleeper projections error: '+e.message}}
+  const wk=state.week,keys=new Set(leagues.flatMap(l=>Object.keys(l.sc||{}))),sp={};
+  await Promise.all(ALLPOS.map(async pos=>{
+    const r=await fetch(`https://api.sleeper.app/projections/nfl/${state.season}/${wk}?season_type=regular&position[]=${pos}`);
+    if(!r.ok)throw Error('HTTP '+r.status);
+    for(const x of await r.json()){if(!x.stats||!x.player_id)continue;const o={};
+      for(const k in x.stats)if(keys.has(k)&&typeof x.stats[k]=='number')o[k]=x.stats[k];
+      if(Object.keys(o).length)sp[x.player_id]=o}}));
+  if(!Object.keys(sp).length)throw Error('no projections returned');
+  S.sp=sp;S.upd.sp=new Date().toISOString();save();
+  return`${Object.keys(sp).length} players for week ${wk}`}
 
 /* ---------- usage trends (Sleeper stats) ---------- */
 const usageCells=(id,w)=>{if(w==='D')return'';const u=S.usage?.[id],dash='<td class="n"><span class="m">–</span></td>';
@@ -566,26 +577,28 @@ function useTip(id){const u=S.usage?.[id];if(!u)return'';
 function avgTip(id,w){const a=projSrc(id,w),v=avgProj(id,w);
   return`<b>${P[id].n}</b>${a.map(x=>`<div class="tr2"><span>${x[0]}</span><span>${f1(x[1])}</span></div>`).join('')}<div class="tr2 tot"><span>Average of ${a.length}</span><span>${f1(v)}</span></div><div class="note">${w===true?`Sportsbook lines and Sleeper use ${cur.name} scoring. FantasyPros and Fantasy Footballers use the scoring of their exports.`:'Each site total uses its own scoring format.'}</div>`}
 async function fetchUsage(){
-  const out=$('#useMsg'),last=(state.week||0)-1,wks=[last,last-1,last-2].filter(w=>w>=1);
-  if(!wks.length)return out.textContent='Load your leagues first, or wait until week 2.';
-  out.textContent='Loading…';
-  try{const by={};let sample=null,rows=0;
-    await Promise.all(wks.flatMap(w=>['RB','WR','TE'].map(async pos=>{
-      const r=await fetch(`https://api.sleeper.app/stats/nfl/${state.season}/${w}?season_type=regular&position[]=${pos}`);
-      if(!r.ok)throw Error('HTTP '+r.status);
-      for(const x of await r.json()){const s=x.stats||{};if(!x.player_id)continue;rows++;sample=sample||s;
-        (by[x.player_id]=by[x.player_id]||[]).push({w,sn:s.off_snp,ts:s.tm_off_snp,tg:s.rec_tgt,ra:s.rush_att})}})));
-    const res={};
-    for(const id in by){if(!P[id])continue;const e=by[id].filter(x=>x.sn>0||x.tg>0||x.ra>0).sort((a,b)=>b.w-a.w);if(!e.length)continue;
-      const sn=e.filter(x=>x.sn>0&&x.ts>0),pct=a=>a.reduce((q,x)=>q+x.sn,0)/a.reduce((q,x)=>q+x.ts,0);
-      res[id]={g:e.map(x=>({w:x.w,p:x.ts>0&&x.sn>0?x.sn/x.ts:null,tg:x.tg,ra:x.ra})),s:sn.length?pct(sn):null,d:sn.length>1?sn[0].sn/sn[0].ts-pct(sn.slice(1)):null,n:e.length,
-        t:e.reduce((q,x)=>q+(x.tg||0),0)/e.length,r:e.reduce((q,x)=>q+(x.ra||0),0)/e.length}}
-    if(!Object.keys(res).length)throw Error(`got ${rows} rows but no usage fields. Sample fields: ${Object.keys(sample||{}).slice(0,15).join(', ')||'none'}`);
-    const snaps=Object.values(res).filter(u=>u.s!=null).length;
-    S.usage=res;S.upd.usage=new Date().toISOString();save();render();
-    $('#useMsg').textContent=`Loaded ${Object.keys(res).length} players from weeks ${wks.reverse().join(', ')}; ${snaps} have snap data.`;
-  }catch(e){out.textContent='Usage error: '+e.message}}
-
+  const last=(state.week||0)-1,wks=[last,last-1,last-2].filter(w=>w>=1);
+  if(!wks.length)throw Error('usage starts in week 2');
+  const by={};let sample=null,rows=0;
+  await Promise.all(wks.flatMap(w=>['RB','WR','TE'].map(async pos=>{
+    const r=await fetch(`https://api.sleeper.app/stats/nfl/${state.season}/${w}?season_type=regular&position[]=${pos}`);
+    if(!r.ok)throw Error('HTTP '+r.status);
+    for(const x of await r.json()){const s=x.stats||{};if(!x.player_id)continue;rows++;sample=sample||s;
+      (by[x.player_id]=by[x.player_id]||[]).push({w,sn:s.off_snp,ts:s.tm_off_snp,tg:s.rec_tgt,ra:s.rush_att})}})));
+  const res={};
+  for(const id in by){if(!P[id])continue;const e=by[id].filter(x=>x.sn>0||x.tg>0||x.ra>0).sort((a,b)=>b.w-a.w);if(!e.length)continue;
+    const sn=e.filter(x=>x.sn>0&&x.ts>0),pct=a=>a.reduce((q,x)=>q+x.sn,0)/a.reduce((q,x)=>q+x.ts,0);
+    res[id]={g:e.map(x=>({w:x.w,p:x.ts>0&&x.sn>0?x.sn/x.ts:null,tg:x.tg,ra:x.ra})),s:sn.length?pct(sn):null,d:sn.length>1?sn[0].sn/sn[0].ts-pct(sn.slice(1)):null,n:e.length,
+      t:e.reduce((q,x)=>q+(x.tg||0),0)/e.length,r:e.reduce((q,x)=>q+(x.ra||0),0)/e.length}}
+  if(!Object.keys(res).length)throw Error(`got ${rows} rows but no usage fields. Sample fields: ${Object.keys(sample||{}).slice(0,15).join(', ')||'none'}`);
+  S.usage=res;S.upd.usage=new Date().toISOString();save();
+  return`${Object.keys(res).length} players from weeks ${wks.reverse().join(', ')}`}
+async function fetchSleeper(){
+  const out=$('#slMsg');if(!leagues.length)return out.textContent='Load your leagues first.';
+  out.textContent='Loading projections and usage…';
+  const r=await Promise.allSettled([fetchSP(),fetchUsage()]);
+  render();
+  $('#slMsg').textContent=r.map((x,i)=>(i?'Usage: ':'Projections: ')+(x.status=='fulfilled'?x.value+'.':'error, '+x.reason.message+'.')).join(' ')}
 function setWeek(){const v=+$('#wkIn').value;if(!v)return;S.weekSet={w:v,base:state.raw};state.week=v;save();$('#wk').textContent=`season ${state.season}, week ${v}`;render()}
 
 /* ---------- all leagues ---------- */
