@@ -294,25 +294,28 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 /* The Odds API rejects bursts with HTTP 429, so send at most 3 requests at once and retry a 429 after a pause. */
 async function oddsGet(url){let r;for(let i=0;i<4;i++){r=await fetch(url);if(r.status!=429)break;await wait(1000*2**i)}return r}
 async function pool(items,fn,n=3){const q=[...items];await Promise.all(Array.from({length:n},async()=>{for(let x;(x=q.shift());)await fn(x)}))}
-async function fetchLines(){
+/* part: 'all', 'props' (6 credits a game), 'kick' (1 credit a game) or 'def' (2 credits in total) */
+const refLines=p=>{S.odds=$('#ok').value.trim();save();fetchLines(p)};
+async function fetchLines(part='all'){
+  const want=x=>part=='all'||part==x;
   const key=S.odds;if(!key)return alert('Add your Odds API key first.');
   const out=$('#oddsMsg');out.textContent='Loading games…';
   try{
     const base='https://api.the-odds-api.com/v4/sports/americanfootball_nfl';
-    const ev=(await j(`${base}/events?apiKey=${key}`)).filter(e=>new Date(e.commence_time)<Date.now()+7*864e5);
-    const need=ev.length*7+2;
+    const ev=want('props')||want('kick')?(await j(`${base}/events?apiKey=${key}`)).filter(e=>new Date(e.commence_time)<Date.now()+7*864e5):[];
+    const need=ev.length*((want('props')?6:0)+(want('kick')?1:0))+(want('def')?2:0);
     if(S.oddsLeft!=null&&+S.oddsLeft<need&&!confirm(`This refresh needs about ${need} credits and you have ${S.oddsLeft} left. Continue anyway?`))return out.textContent=`Cancelled. About ${need} credits needed, ${S.oddsLeft} left.`;
-    out.textContent=`Loading ${ev.length} games (about ${need} credits)…`;
+    out.textContent=`Loading ${part=='all'?'all lines':part=='props'?'player props':part=='kick'?'kicker lines':'defense lines'} (about ${need} credits)…`;
     const mk='player_pass_yds,player_pass_tds,player_rush_yds,player_receptions,player_reception_yds,player_anytime_td';
     const map={player_pass_yds:'passYds',player_pass_tds:'passTds',player_rush_yds:'rushYds',player_receptions:'rec',player_reception_yds:'recYds'};
-    const acc={},warn=new Set();let left='?';map.player_kicking_points='kickPts';
+    const acc={},warn=new Set(),bad={};let left='?';map.player_kicking_points='kickPts';
     const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
     const imp=pr=>pr<0?-pr/(-pr+100):100/(pr+100);
     const add=(k,f,v)=>{const a=acc[k]=acc[k]||{};(a[f]=a[f]||[]).push(v)};
-    const collect=markets=>pool(ev,async e=>{
+    const collect=(markets,pt)=>pool(ev,async e=>{
       const r=await oddsGet(`${base}/events/${e.id}/odds?apiKey=${key}&regions=us&markets=${markets}&oddsFormat=american`);
       left=r.headers.get('x-requests-remaining')??left;
-      if(!r.ok){warn.add(markets.split(',')[0]+' HTTP '+r.status);return}const d=await r.json();
+      if(!r.ok){bad[pt]=1;warn.add(markets.split(',')[0]+' HTTP '+r.status);return}const d=await r.json();
       for(const b of d.bookmakers||[])for(const m of b.markets){
         const f=map[m.key]||'atd',g={};
         for(const o of m.outcomes){const k=nk(o.description);if(!k)continue;const x=g[k]=g[k]||{};
@@ -322,7 +325,7 @@ async function fetchLines(){
           if(f=='atd'){if(x.y!=null)add(k,f,{p:x.n!=null?imp(x.y)/(imp(x.y)+imp(x.n)):imp(x.y),dv:x.n!=null})}
           else if(x.pt!=null&&x.o!=null)add(k,f,{pt:x.pt,p:x.u!=null?imp(x.o)/(imp(x.o)+imp(x.u)):imp(x.o)})}}
     });
-    S.teamLines={};S.oddsSched={};
+    if(want('def')){S.teamLines={};S.oddsSched={};
     out.textContent='Loading team lines for defenses…';
     try{
       const r=await oddsGet(`${base}/odds?apiKey=${key}&regions=us&markets=spreads,totals&oddsFormat=american`);
@@ -338,19 +341,20 @@ async function fetchLines(){
           S.oddsSched[h]={t:g.commence_time,opp:a,home:true};S.oddsSched[a]={t:g.commence_time,opp:h,home:false};
           S.teamLines[h]={opp:a,imp:hi,oppImp:ai,total:tot,spread:sp,n:T.length};
           S.teamLines[a]={opp:h,imp:ai,oppImp:hi,total:tot,spread:-sp,n:T.length}}}
-    }catch(e){warn.add('team lines: '+e.message)}
-    await collect(mk);
-    out.textContent='Loading kicker lines…';
-    try{await collect('player_kicking_points')}catch(e){warn.add('kickers: '+e.message)}
-    S.lines={};
+    }catch(e){warn.add('team lines: '+e.message)}}
+    if(want('props')){try{await collect(mk,'props')}catch(e){bad.props=1;warn.add('props: '+e.message)}}
+    if(want('kick')){out.textContent='Loading kicker lines…';
+      try{await collect('player_kicking_points','kick')}catch(e){bad.kick=1;warn.add('kickers: '+e.message)}}
+    /* Drop old values only for the parts that loaded cleanly, so a failed refresh keeps the previous lines. */
+    for(const k in S.lines){const o=S.lines[k];for(const f in o)if(f=='kickPts'?want('kick')&&!bad.kick:want('props')&&!bad.props)delete o[f];if(!Object.keys(o).length)delete S.lines[k]}
     for(const k in acc){const o={};for(const f in acc[k]){let L=acc[k][f];
       if(f=='atd'){const p=avg(L.map(x=>x.p));o[f]={p,n:L.length,dv:L.every(x=>x.dv),e:-Math.log(1-Math.min(.95,p))}}
       else{const c={};L.forEach(x=>c[x.pt]=(c[x.pt]||0)+1);const pt=+Object.keys(c).sort((x,y)=>c[y]-c[x])[0];
         L=L.filter(x=>x.pt==pt);o[f]=expect(f,pt,avg(L.map(x=>x.p)),L.length)}}
-      S.lines[k]=o}
+      S.lines[k]=Object.assign(S.lines[k]||{},o)}
     S.upd.lines=new Date().toISOString();S.oddsLeft=left;save();auto();
     const nK=Object.keys(S.lines).filter(k=>posOfName(k)=='K').length,nD=Object.keys(S.teamLines).length;
-    out.textContent=`Loaded lines for ${Object.keys(S.lines).length} players (${nK} kickers) and ${nD} defenses from ${ev.length} games. Credits left: ${left}`+(warn.size?'. Problems: '+[...warn].join('; '):'')+(nK?'':'. No kicker lines yet: sportsbooks usually post them late in the week')+(nD?'':'. No defense lines: team lines were not matched');
+    out.textContent=`Loaded ${part=='all'?'all lines':part=='props'?'player props':part=='kick'?'kicker lines':'defense lines'}: ${Object.keys(S.lines).length} players (${nK} kickers) and ${nD} defenses on file, ${ev.length} games checked. Credits left: ${left}`+(warn.size?'. Problems: '+[...warn].join('; '):'')+(want('kick')&&!nK?'. No kicker lines yet: sportsbooks usually post them late in the week':'')+(want('def')&&!nD?'. No defense lines: team lines were not matched':'')+(bad.props||bad.kick?'. A failed part kept its previous lines':'');
   }catch(e){out.textContent='Error: '+e.message+' (check your key)'}
 }
 
@@ -518,9 +522,10 @@ function vSetup(){
   <div class="box"><h2>Sleeper data</h2><p class="m">One button refreshes Sleeper's projected stats (scored with each league's rules), snap and target usage for the last three games, and this week's kickoff times and byes from ESPN's schedule. These use unofficial endpoints, so they may stop working without notice.</p>
   <div class="row"><button class="pri" onclick="fetchSleeper()">Refresh data and schedule</button></div>
   <p class="m" id="slMsg">${S.upd.sp||S.upd.usage?`Projections loaded ${fmt(S.upd.sp)} (${Object.keys(S.sp).length} players). Usage loaded ${fmt(S.upd.usage)} (${Object.keys(S.usage).length} players). Schedule loaded ${fmt(S.upd.sched)}.`:''}${schedErr?` Schedule error: ${schedErr}.`:''}</p></div>
-  <div class="box"><h2>Sportsbook lines</h2><p class="m">Free key at the-odds-api.com. Each refresh uses about 7 credits per game (player props and kicker lines) plus 2 for the team lines that project defenses, so a full slate is about 100 credits. The free plan has about 500 a month, which is about 5 refreshes: refresh once midweek and once more late in the week for kickers.</p>
+  <div class="box"><h2>Sportsbook lines</h2><p class="m">Free key at the-odds-api.com. Credits per refresh: player props about 6 per game, kickers about 1 per game, defenses 2 in total. A full slate is about 100 credits and the free plan has about 500 a month. Suggested routine: all lines once midweek, then Kickers only (about 14 credits) and Defenses only (2 credits) late in the week.</p>
   <div class="row"><input id="ok" type="password" placeholder="Odds API key" value="${S.odds||''}" onchange="S.odds=this.value.trim();save()" aria-label="Odds API key">
-  <button class="pri" onclick="S.odds=$('#ok').value.trim();save();fetchLines()">Refresh lines</button></div>
+  <button class="pri" onclick="refLines('all')">Refresh all lines</button></div>
+  <div class="row"><button onclick="refLines('props')">Player props only</button><button onclick="refLines('kick')">Kickers only</button><button onclick="refLines('def')">Defenses only</button></div>
   <p class="m" id="oddsMsg">${S.upd.lines?`Last loaded ${fmt(S.upd.lines)} for ${Object.keys(S.lines).length} players.`+(S.oddsLeft?` Credits left: ${S.oddsLeft}`:''):''}</p></div>
   <div class="box"><h2>FantasyPros API</h2><p class="m">Each refresh uses 4 requests (QB, RB, WR, TE) of your 50 per day. A free key returns only partial lists, so the CSV files above are the better source.</p>
   <div class="row"><input id="fk" type="password" placeholder="FantasyPros API key" value="${S.fpKey||''}" aria-label="FantasyPros API key"><input id="fx" placeholder="Relay address (Cloudflare Worker URL)" value="${S.fpProxy||''}" aria-label="Relay address">
