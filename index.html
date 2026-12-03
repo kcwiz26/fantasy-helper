@@ -221,9 +221,10 @@ async function loadLeagues(){
     const mine=r.find(x=>x.owner_id==u.user_id)||{players:[]};
     const teams=r.map(x=>{const o=us.find(y=>y.user_id==x.owner_id);return{rid:x.roster_id,players:x.players||[],name:o?.metadata?.team_name||o?.display_name||'Team '+x.roster_id,set:x.settings||{}}});
     return{id:l.league_id,name:l.name,sc:l.scoring_settings,slots:l.roster_positions,set:l.settings||{},teams,rid:mine.roster_id,
-      mine:mine.players||[],taken:new Set(r.flatMap(x=>x.players||[]))};
+      mine:mine.players||[],starters:mine.starters||[],taken:new Set(r.flatMap(x=>x.players||[]))};
   }));
   try{trend={};(await j(`${API}/players/nfl/trending/add?lookback_hours=24&limit=50`)).forEach(x=>trend[x.player_id]=x.count)}catch(e){}
+  if(!S.sched||S.sched.week!=state.week||Date.now()-new Date(S.sched.at)>216e5)try{await fetchSched()}catch(e){}
   $('#lg').innerHTML=leagues.map((l,i)=>`<option value="${i}">${l.name}</option>`).join('');
   cur=leagues[0]||null;
   $('#wk').textContent=`season ${state.season}, week ${state.week}`;
@@ -334,7 +335,7 @@ async function fetchLines(){
       else{const c={};L.forEach(x=>c[x.pt]=(c[x.pt]||0)+1);const pt=+Object.keys(c).sort((x,y)=>c[y]-c[x])[0];
         L=L.filter(x=>x.pt==pt);o[f]=expect(f,pt,avg(L.map(x=>x.p)),L.length)}}
       S.lines[k]=o}
-    S.teamLines={};
+    S.teamLines={};S.oddsSched={};
     out.textContent='Loading team lines for defenses…';
     try{
       const r=await fetch(`${base}/odds?apiKey=${key}&regions=us&markets=spreads,totals&oddsFormat=american`);
@@ -347,6 +348,7 @@ async function fetchLines(){
             else if(m.key=='spreads'){const o=m.outcomes.find(o=>o.name==g.home_team);if(o)Sp.push(o.point)}}
           const h=ab[nk(g.home_team)],a=ab[nk(g.away_team)];if(!T.length||!Sp.length||!h||!a)continue;
           const tot=avg(T),sp=avg(Sp),hi=(tot-sp)/2,ai=(tot+sp)/2;
+          S.oddsSched[h]={t:g.commence_time,opp:a,home:true};S.oddsSched[a]={t:g.commence_time,opp:h,home:false};
           S.teamLines[h]={opp:a,imp:hi,oppImp:ai,total:tot,spread:sp,n:T.length};
           S.teamLines[a]={opp:h,imp:ai,oppImp:hi,total:tot,spread:-sp,n:T.length}}}
     }catch(e){}
@@ -387,7 +389,7 @@ function projParts(id,sc){
   add('kickPts','Kicking pts',((sc.fgm_30_39??3)+(sc.fgm_40_49??3))/6);
   return{rows,total:rows.reduce((a,r)=>a+r.pts,0)}}
 const proj=(id,sc)=>{const p=projParts(id,sc);return p&&p.rows.length?p.total:null};
-const val=(id,week)=>{if(['Out','IR'].includes(P[id].inj))return 0;if(week===true&&S.bye?.[P[id].k]==state.week)return 0;
+const val=(id,week)=>{if(['Out','IR'].includes(P[id].inj))return 0;if(week===true&&isBye(id))return 0;
   if(week){const v=proj(id,cur.sc);if(v!=null)return v;const q=spProj(id);if(q!=null)return q;return csvProj(id)??rankPts(id,true)??0}
   return rankPts(id,false)??rankPts(id,true)??0};
 const slotRule={K:['K'],DEF:['DEF'],QB:['QB'],RB:['RB'],WR:['WR'],TE:['TE'],FLEX:['RB','WR','TE'],WRRB_FLEX:['RB','WR'],REC_FLEX:['WR','TE'],SUPER_FLEX:['QB','RB','WR','TE']};
@@ -395,7 +397,14 @@ function lineup(ids,week){
   const pl=ids.filter(i=>P[i]).map(i=>({id:i,v:val(i,week)})).sort((a,b)=>b.v-a.v),used=new Set(),st=[];
   const slots=cur.slots.filter(s=>slotRule[s]).sort((a,b)=>slotRule[a].length-slotRule[b].length);
   for(const s of slots){const x=pl.find(p=>!used.has(p.id)&&slotRule[s].includes(P[p.id].pos));if(x){used.add(x.id);st.push({s,...x})}}
+  if(week===true){const done=new Set();
+    for(const fx of st.filter(x=>FLEXES.includes(x.s))){
+      const cands=st.filter(y=>!done.has(y)&&slotRule[fx.s].includes(P[y.id].pos)&&(y===fx||slotRule[y.s].includes(P[fx.id].pos)));
+      const best=cands.reduce((a,b)=>kickT(b.id)>kickT(a.id)?b:a,fx);
+      if(best!==fx&&kickT(best.id)>kickT(fx.id)){[fx.id,best.id]=[best.id,fx.id];[fx.v,best.v]=[best.v,fx.v]}
+      done.add(fx)}}
   return{st,bench:pl.filter(p=>!used.has(p.id)),total:st.reduce((a,b)=>a+b.v,0)}}
+const FLEXES=['FLEX','WRRB_FLEX','REC_FLEX','SUPER_FLEX'];
 
 /* ---------- views ---------- */
 const tier=r=>!r?0:r<=3?1:r<=8?2:r<=16?3:r<=30?4:5;
@@ -417,7 +426,7 @@ const avgPCell=(id,w)=>{const v=avgProj(id,w);return v==null?'<td class="n"><spa
 function cells(id,w){
   const p=P[id],f=ffv(id,w),c=x=>`<td class="n">${chip(p.pos,x)}</td>`,v=avgRank(id,w);
   return(w===true?projCell(id):'')+avgPCell(id,w)+xCell(id,w)+usageCells(id,w)+`<td class="n avg">${v==null?'<span class="m">–</span>':v.toFixed(1)}</td>`+c(fpv(id,w))+c(f?.c)+c(f?.j)+c(f?.m)+c(f?.a)}
-function pname(id){const p=P[id];return`<span class="pos ${p.pos}">${p.pos}</span><b>${p.n}</b> <span class="m">${p.t}</span>${p.inj?`<span class="inj" title="${p.inj}">${{Questionable:'Q',Doubtful:'D',Out:'OUT'}[p.inj]||p.inj}</span>`:''}${S.bye?.[p.k]==state.week?'<span class="inj">bye</span>':''}`}
+function pname(id){const p=P[id];return`<span class="pos ${p.pos}">${p.pos}</span><b>${p.n}</b> <span class="m">${p.t}</span>${p.inj?`<span class="inj" title="${p.inj}">${{Questionable:'Q',Doubtful:'D',Out:'OUT'}[p.inj]||p.inj}</span>`:''}${isBye(id)?'<span class="inj">bye</span>':''}`}
 const colsFor=w=>[
   ...(w===true?[['proj','Proj (lines)','Projected points from sportsbook lines, scored with this league. Hover a number for the breakdown.']]:[]),
   ['pavg',w===true?'Avg proj':w==='D'?'Avg season pts':'Avg ROS pts','Average of the available projections. Hover a number to see each source.'],
@@ -462,8 +471,8 @@ window.addEventListener('scroll',hideTip,true);
 function vLineup(){
   if(!cur)return NOLG;
   const L=lineup(cur.mine,true);
-  const rows=a=>a.map(x=>`<tr><td>${x.s?`<span class="slot">${x.s.replace(/_/g,' ')}</span>`:''}${pname(x.id)}</td>${cells(x.id,true)}</tr>`).join('');
-  return`${injBox(L)}<div class="split"><div><div class="box"><h2>Start this week</h2><table><thead><tr>${head(false,true)}</tr></thead><tbody>${rows(L.st)}</tbody></table></div>
+  const rows=a=>a.map(x=>`<tr><td>${x.s?`<span class="slot">${x.s.replace(/_/g,' ')}</span>`:''}${pname(x.id)}${kickSub(x.id)}</td>${cells(x.id,true)}</tr>`).join('');
+  return`${injBox(L)}${lineupBox()}<div class="split"><div><div class="box"><h2>Start this week</h2><table><thead><tr>${head(false,true)}</tr></thead><tbody>${rows(L.st)}</tbody></table></div>
   <div class="box"><h2>Bench</h2><table><thead><tr>${head(false,true)}</tr></thead><tbody>${rows(L.bench)}</tbody></table></div></div>
   <aside class="rail"><div class="box"><h2>Projected total</h2><p class="figure">${f1(L.total)}</p><p class="m">points this week in ${cur.name}</p><p class="m">${waiverTxt(cur)}</p>
   <p class="m">Uses sportsbook-line projections where available, then FantasyPros and Fantasy Footballers projections, then rank-based estimates. Kickers use kicking-point lines and defenses use game spreads and totals.</p></div></aside></div>`}
@@ -509,9 +518,9 @@ function vSetup(){
   <div class="box"><h2>Draft rankings</h2><p class="m">Preseason or draft-day rankings for the Draft tab, kept apart from your rest-of-season rankings. Overall or by-position files both work. A bye week column in a FantasyPros file also fills in bye weeks.</p>
   ${up(['ffD','Fantasy Footballers'])}${up(['fpD','FantasyPros'])}</div></div></section>
   <section class="grp"><h3>Live data</h3><div class="cards">
-  <div class="box"><h2>Sleeper data</h2><p class="m">One button refreshes Sleeper's projected stats (scored with each league's rules) and snap and target usage for the last three games. Both use unofficial Sleeper endpoints, so they may stop working without notice.</p>
-  <div class="row"><button class="pri" onclick="fetchSleeper()">Refresh Sleeper data</button></div>
-  <p class="m" id="slMsg">${S.upd.sp||S.upd.usage?`Projections loaded ${fmt(S.upd.sp)} (${Object.keys(S.sp).length} players). Usage loaded ${fmt(S.upd.usage)} (${Object.keys(S.usage).length} players).`:''}</p></div>
+  <div class="box"><h2>Sleeper data</h2><p class="m">One button refreshes Sleeper's projected stats (scored with each league's rules), snap and target usage for the last three games, and this week's kickoff times and byes from ESPN's schedule. These use unofficial endpoints, so they may stop working without notice.</p>
+  <div class="row"><button class="pri" onclick="fetchSleeper()">Refresh data and schedule</button></div>
+  <p class="m" id="slMsg">${S.upd.sp||S.upd.usage?`Projections loaded ${fmt(S.upd.sp)} (${Object.keys(S.sp).length} players). Usage loaded ${fmt(S.upd.usage)} (${Object.keys(S.usage).length} players). Schedule loaded ${fmt(S.upd.sched)}.`:''}</p></div>
   <div class="box"><h2>Sportsbook lines</h2><p class="m">Free key at the-odds-api.com. Each refresh uses about 7 credits per game (player props and kicker lines) plus 2 for the team lines that project defenses, so refresh only when you want fresh numbers.</p>
   <div class="row"><input id="ok" type="password" placeholder="Odds API key" value="${S.odds||''}" onchange="S.odds=this.value.trim();save()" aria-label="Odds API key">
   <button class="pri" onclick="S.odds=$('#ok').value.trim();save();fetchLines()">Refresh lines</button></div>
@@ -527,19 +536,19 @@ function vSetup(){
   <button class="pri" onclick="doSync('push')">Save to GitHub</button><button onclick="doSync('pull')">Load from GitHub</button></div>
   <p class="m" id="syncMsg">${S.gh?'Changes sync automatically after each upload or refresh.':''}</p></div></div></section>`}
 const up=([k,t])=>`<div class="field"><b>${t}</b><input type="file" accept=".csv" multiple onchange="upload('${k}',this.files)" aria-label="${t} CSV files"><span class="m">${S.ranks[k]?Object.keys(S.ranks[k]).length+' players, updated '+fmt(S.upd[k]):'not loaded'}</span></div>`;
-const updStrip=()=>`<dl class="stamps"><div><dt>FantasyPros</dt><dd>week ${fmt(S.upd.fpW)}</dd><dd>ROS ${fmt(S.upd.fpR)}</dd></div><div><dt>Footballers</dt><dd>week ${fmt(S.upd.ffW)}</dd><dd>ROS ${fmt(S.upd.ffR)}</dd></div><div><dt>Lines</dt><dd>${fmt(S.upd.lines)}</dd></div><div><dt>Sleeper</dt><dd>${fmt(S.upd.sp)}</dd></div><div><dt>Usage</dt><dd>${fmt(S.upd.usage)}</dd></div><div><dt>Draft ranks</dt><dd>${fmt(S.upd.fpD||S.upd.ffD)}</dd></div></dl>`;
+const updStrip=()=>`<dl class="stamps"><div><dt>FantasyPros</dt><dd>week ${fmt(S.upd.fpW)}</dd><dd>ROS ${fmt(S.upd.fpR)}</dd></div><div><dt>Footballers</dt><dd>week ${fmt(S.upd.ffW)}</dd><dd>ROS ${fmt(S.upd.ffR)}</dd></div><div><dt>Lines</dt><dd>${fmt(S.upd.lines)}</dd></div><div><dt>Sleeper</dt><dd>${fmt(S.upd.sp)}</dd></div><div><dt>Usage</dt><dd>${fmt(S.upd.usage)}</dd></div><div><dt>Schedule</dt><dd>${fmt(S.upd.sched)}</dd></div><div><dt>Draft ranks</dt><dd>${fmt(S.upd.fpD||S.upd.ffD)}</dd></div></dl>`;
 
 /* ---------- injuries, waivers, trending ---------- */
 let trend={};const dr={},tr={};
 const SKEL='<div class="box skel" role="status" aria-label="Loading"><i></i><i></i><i></i><i></i></div>';
 const OUTS=['Out','IR','Doubtful','Sus','PUP','NA'];
-const injured=lg=>lg.mine.filter(id=>P[id]&&(OUTS.includes(P[id].inj)||P[id].inj=='Questionable'||S.bye?.[P[id].k]==state.week));
+const injured=lg=>lg.mine.filter(id=>P[id]&&(OUTS.includes(P[id].inj)||P[id].inj=='Questionable'||isBye(id)));
 function injBox(L){const inj=injured(cur);if(!inj.length)return'';const st=new Set(L.st.map(x=>x.id));
   return`<div class="box alert"><h2>Injury watch</h2>${inj.map(id=>`<p>${pname(id)} <span class="m">${P[id].inj||'bye week'}, ${st.has(id)?'in your lineup':'on your bench'}</span></p>`).join('')}</div>`}
 function waiverTxt(lg){const s=lg.set||{},m=lg.teams.find(t=>t.rid==lg.rid)?.set||{};
   if(s.waiver_type==2||(s.waiver_type==null&&s.waiver_budget>0))return`FAAB: $${s.waiver_budget-(m.waiver_budget_used||0)} left of $${s.waiver_budget}`;
   return m.waiver_position!=null?`Waiver priority: ${m.waiver_position} of ${lg.teams.length}`:''}
-const canDrop=id=>{const i=P[id].inj;return!(i&&i!='IR')&&S.bye?.[P[id].k]!=state.week};
+const canDrop=id=>{const i=P[id].inj;return!(i&&i!='IR')&&!isBye(id)};
 const dropTxt=c=>c.drop?P[c.drop].n:c.nodrop?'<span class="m">no safe drop</span>':'<span class="m">open spot</span>';
 function picksFor(w){
   const base=lineup(cur.mine,w),cand=[];
@@ -595,11 +604,49 @@ async function fetchUsage(){
   return`${Object.keys(res).length} players from weeks ${wks.reverse().join(', ')}`}
 async function fetchSleeper(){
   const out=$('#slMsg');if(!leagues.length)return out.textContent='Load your leagues first.';
-  out.textContent='Loading projections and usage…';
-  const r=await Promise.allSettled([fetchSP(),fetchUsage()]);
+  out.textContent='Loading projections, usage, and schedule…';
+  const r=await Promise.allSettled([fetchSP(),fetchUsage(),fetchSched()]),lab=['Projections: ','Usage: ','Schedule: '];
   render();
-  $('#slMsg').textContent=r.map((x,i)=>(i?'Usage: ':'Projections: ')+(x.status=='fulfilled'?x.value+'.':'error, '+x.reason.message+'.')).join(' ')}
-function setWeek(){const v=+$('#wkIn').value;if(!v)return;S.weekSet={w:v,base:state.raw};state.week=v;save();$('#wk').textContent=`season ${state.season}, week ${v}`;render()}
+  $('#slMsg').textContent=r.map((x,i)=>lab[i]+(x.status=='fulfilled'?x.value+'.':'error, '+x.reason.message+'.')).join(' ')}
+function setWeek(){const v=+$('#wkIn').value;if(!v)return;S.weekSet={w:v,base:state.raw};state.week=v;save();$('#wk').textContent=`season ${state.season}, week ${v}`;render();fetchSched().then(render).catch(()=>{})}
+
+/* ---------- schedule, kickoffs, lineup changes ---------- */
+const TEAMFIX={WSH:'WAS'},tmx=a=>TEAMFIX[a]||a;
+async function fetchSched(){
+  const r=await fetch(`https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=${state.season}&seasontype=2&week=${state.week}&limit=100`);
+  if(!r.ok)throw Error('HTTP '+r.status);
+  const d=await r.json(),games={};
+  for(const e of d.events||[]){const c=e.competitions?.[0]?.competitors||[],y=new Date(e.date).getFullYear();
+    if(c.length<2||(y!=state.season&&y!=state.season+1))continue;
+    for(const x of c){const o=c.find(z=>z!==x);games[tmx(x.team.abbreviation)]={t:e.date,opp:tmx(o.team.abbreviation),home:x.homeAway=='home'}}}
+  if(Object.keys(games).length<10)throw Error('only '+Object.keys(games).length+' teams found for week '+state.week);
+  S.sched={week:state.week,games,at:new Date().toISOString()};S.upd.sched=S.sched.at;save();
+  return`${Object.keys(games).length} teams for week ${state.week}`}
+function kick(t){const g=S.sched&&S.sched.week==state.week?S.sched.games[t]:null;if(g)return g;const o=S.oddsSched?.[t];return o&&new Date(o.t)>Date.now()-4*864e5?o:null}
+function kickT(id){const g=kick(P[id]?.t);return g?+new Date(g.t):0}
+function schedOK(){return S.sched&&S.sched.week==state.week&&Object.keys(S.sched.games).length>=20}
+function isBye(id){const p=P[id];return S.bye?.[p.k]==state.week||!!(schedOK()&&p.t&&!S.sched.games[p.t])}
+function kickTxt(id){if(isBye(id))return'Bye week';const g=kick(P[id].t);return g?new Date(g.t).toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'}):''}
+const kickSub=id=>{const t=kickTxt(id);return t?`<span class="sub m">${t}</span>`:''};
+const NONSTART=['BN','IR','TAXI'],slotName=x=>x.replace(/_/g,' ');
+function lineupMoves(lg){return withLg(lg,()=>{
+  const L=lineup(lg.mine,true),sl=lg.slots.filter(x=>!NONSTART.includes(x)),cs=sl.map((x,i)=>({s:x,id:(lg.starters||[])[i]})).filter(x=>x.id&&x.id!='0'&&P[x.id]);
+  const sug=new Set(L.st.map(x=>x.id)),have=new Set(cs.map(x=>x.id)),out=cs.filter(x=>!sug.has(x.id)),used=new Set(),mv=[];
+  const lock=id=>{const g=id&&kick(P[id].t);return!!g&&new Date(g.t)<=Date.now()};
+  for(const y of L.st.filter(x=>!have.has(x.id))){
+    const ok=x=>!used.has(x)&&slotRule[x.s]?.includes(P[y.id].pos),o=out.find(x=>ok(x)&&x.s==y.s)||out.find(ok);
+    if(o)used.add(o);mv.push({kind:o?'swap':'start',start:y.id,bench:o?.id,slot:y.s,locked:lock(y.id)||lock(o?.id)})}
+  for(const o of out)if(!used.has(o))mv.push({kind:'bench',bench:o.id,slot:o.s,locked:lock(o.id)});
+  for(const y of L.st){const c=cs.find(x=>x.id==y.id);if(c&&c.s!=y.s)mv.push({kind:'move',id:y.id,from:c.s,to:y.s,locked:lock(y.id)})}
+  return mv})}
+function lineupBox(){
+  const mv=lineupMoves(cur),why=id=>isBye(id)?'on a bye':OUTS.includes(P[id].inj)?P[id].inj:P[id].inj=='Questionable'?'questionable':'';
+  const nm=(id,r)=>P[id].n+(r&&why(id)?` (${why(id)})`:'');
+  const line=m=>(m.kind=='swap'?`Bench ${nm(m.bench,1)}, start ${P[m.start].n} at ${slotName(m.slot)}`:m.kind=='start'?`Start ${P[m.start].n} at ${slotName(m.slot)}`:m.kind=='bench'?`Bench ${nm(m.bench,1)}`:
+    `Move ${P[m.id].n} from ${slotName(m.from)} to ${slotName(m.to)}${FLEXES.includes(m.to)?' (latest kickoff)':''}`)+(m.locked?' (a game has started, so Sleeper may lock this)':'');
+  return`<div class="box"><h2>Lineup changes</h2>${mv.length?mv.map(m=>`<p>${line(m)}</p>`).join(''):'<p class="m">Your Sleeper lineup already matches the suggestion.</p>'}
+  <p class="m">${schedOK()?'The starter with the latest kickoff is placed in your flex spot.':'Load the schedule on Setup to place the latest kickoff in your flex spot.'}</p>
+  <p><a href="https://sleeper.com/leagues/${cur.id}/team" target="_blank" rel="noopener">Open in Sleeper</a></p></div>`}
 
 /* ---------- all leagues ---------- */
 function vAll(){
@@ -608,6 +655,7 @@ function vAll(){
     const L=lineup(cur.mine,true),top=picksFor(true).cand.slice(0,3),inj=injured(cur);
     return`<div class="box"><h2>${lg.name}</h2><div class="row"><span class="figure">${f1(L.total)}</span><span class="m">projected points this week</span></div>
     <p class="m">${waiverTxt(lg)}</p>
+    <p class="m">${(n=>n?n+' lineup change'+(n>1?'s':'')+' suggested':'Lineup matches the suggestion')(lineupMoves(lg).length)}</p>
     ${inj.length?`<p class="b">Injury watch: ${inj.map(id=>P[id].n+' ('+(P[id].inj||'bye')+')').join(', ')}</p>`:'<p class="m">No injury flags on your roster.</p>'}
     <table class="mini"><thead><tr><th>Top pickups</th><th class="n">Gain</th><th>Drop</th></tr></thead><tbody>${top.map(c=>`<tr><td>${pname(c.id)}</td><td class="n g">+${f1(c.gain)}</td><td>${dropTxt(c)}</td></tr>`).join('')||'<tr><td colspan="3" class="m">No upgrades found.</td></tr>'}</tbody></table>
     <p><button onclick="cur=leagues[${i}];$('#lg').value=${i};tab='lineup';render()">Open league</button></p></div>`})).join('')+`</div>`}
