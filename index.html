@@ -8,61 +8,29 @@
 /* Hallmark · shape: app screen · genre: atmospheric · theme: Lumen night (deal 2/3, seed dense-fantasy-football-dashboard-d190·8b1b9d05·2026-12-01·r0) · redesign: full
  * nav: tab strip under a top bar · signature: the lineup ledger beside its projected-total rail · states: loading, empty, error, full
  * axes: dark/roman-serif/warm · posture: restrained · contrast: pass · v2.0.0 */
-/* Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V4 · weakest: E, the pinned player column needed a hairline instead of a shadow to stay flat on mobile */
-:root {
-  color-scheme: light dark;
-  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
-  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem;
-  --text-display-s: 1.44rem; --text-display: 1.728rem; --text-section: 1.2rem; --text-title: 1rem; --text-lead: 1rem;
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
-  --color-error: #b3341f; --color-success: #1b6b3a;
-  --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
-  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
-  --color-paper: #edf0e8; --color-paper-2: #fbfcf9; --color-paper-3: #f5f7f2;
-  --color-ink: #14231a; --color-ink-2: #2f4236; --color-muted: #5b6b5f;
-  --color-rule: #e3e9de; --color-rule-2: #c9d3c3; --rule-blueprint: oklch(96% 0.01 300 / 0.05);
-  --color-accent: #1b6b3a; --color-accent-2: #d4a73a; --color-accent-ink: #f7fbf8;
-  --color-live: #1f7a43; --color-focus: #1b6b3a;
-  --font-display: "Instrument Serif", ui-serif, Georgia, serif; --font-body: "Geist", ui-sans-serif, system-ui, sans-serif;
-  --font-outlier: "Geist Mono", ui-monospace, monospace;
-  --radius-card: 10px; --radius-pill: 999px; --rule-hair: 1px;
-  --shadow-card: 0 28px 64px -30px oklch(4% 0.02 290 / 0.8);
-  --tracking-display: -0.015em; --display-weight: 400;
-  --color-brand: #0f4a28; --color-brand-2: #17652f; --color-gold: #d4a73a; --color-gold-ink: #2b2108; --color-on-brand: #f4f8f5;
+:root{color-scheme:light dark;--space-3xs:2px;--space-2xs:4px;--space-xs:8px;--space-sm:12px;--space-md:16px;--space-lg:24px;--space-xl:40px;--space-3xl:96px;--text-xs:0.75rem;--text-sm:0.875rem;--text-md:1rem;--text-lg:1.2rem;--text-xl:1.44rem;--text-3xl:2.074rem;--text-display:1.728rem;--text-section:1.2rem;--text-title:1rem;--ease-out:cubic-bezier(0.16,1,0.3,1);--ease-in-out:cubic-bezier(0.65,0,0.35,1);--dur-micro:120ms;--color-error:#b3341f;--container:1440px;--gap-columns:32px;--z-base:1;--z-tooltip:600;--color-paper:#edf0e8;--color-paper-2:#fbfcf9;--color-paper-3:#f5f7f2;--color-ink:#14231a;--color-ink-2:#2f4236;--color-muted:#5b6b5f;--color-rule:#e3e9de;--color-rule-2:#c9d3c3;--color-accent:#1b6b3a;--color-accent-ink:#f7fbf8;--color-live:#1f7a43;--color-focus:#1b6b3a;--font-display:"Instrument Serif",ui-serif,Georgia,serif;--font-body:"Geist",ui-sans-serif,system-ui,sans-serif;--font-outlier:"Geist Mono",ui-monospace,monospace;--radius-card:10px;--radius-pill:999px;--rule-hair:1px;--tracking-display:-0.015em;--display-weight:400;--color-brand:#0f4a28;--color-brand-2:#17652f;--color-gold:#d4a73a;--color-gold-ink:#2b2108;--color-on-brand:#f4f8f5}
+@media (prefers-color-scheme:dark){:root{--color-error:#f08a76;--color-paper:#0b140e;--color-paper-2:#142019;--color-paper-3:#1a2a20;--color-ink:#e8f1ea;--color-ink-2:#c7d8cc;--color-muted:#8fa596;--color-rule:#243528;--color-rule-2:#36503e;--color-accent:#5fc183;--color-accent-ink:#08150c;--color-live:#6fd197;--color-focus:#5fc183;--color-brand:#0a2a17;--color-brand-2:#0f3d22}
 }
-@media (prefers-color-scheme: dark) {
-:root {
-  --color-error: #f08a76; --color-success: #5fc183; --color-paper: #0b140e; --color-paper-2: #142019; --color-paper-3: #1a2a20;
-  --color-ink: #e8f1ea; --color-ink-2: #c7d8cc; --color-muted: #8fa596; --color-rule: #243528; --color-rule-2: #36503e;
-  --color-accent: #5fc183; --color-accent-2: #d4a73a; --color-accent-ink: #08150c; --color-live: #6fd197; --color-focus: #5fc183;
-  --color-brand: #0a2a17; --color-brand-2: #0f3d22;
+*,*::before,*::after{box-sizing:border-box}
+html,body{overflow-x:clip}
+html{scrollbar-color:var(--color-muted) var(--color-paper);scroll-padding-top:var(--space-3xl)}
+body{margin:0;background:var(--color-paper);color:var(--color-ink);font-family:var(--font-body);font-size:var(--text-md);line-height:1.55;-webkit-font-smoothing:antialiased;caret-color:var(--color-accent)}
+::selection{background:color-mix(in oklab,var(--color-accent) 22%,transparent);color:var(--color-ink)}
+:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:0.16em}
+h1,h2,h3{margin:0;font-family:var(--font-display);font-weight:var(--display-weight,700);font-synthesis:none;letter-spacing:var(--tracking-display);line-height:1.05;overflow-wrap:break-word;min-width:0;text-wrap:balance}
+h1{max-width:20ch;font-size:var(--text-display)}
+h2{max-width:30ch;font-size:var(--text-section)}
+h3{max-width:40ch;font-size:var(--text-title);line-height:1.2}
+p{margin:0;text-wrap:pretty}
+p:not([class]){max-width:65ch}
+[hidden]{display:none !important}
+button,input,select,textarea{font:inherit}
+.container{width:100%;max-width:var(--container);margin-inline:auto;padding-inline:var(--gutter);box-sizing:border-box}
+@media (max-width:40rem){:root{--gap-columns:16px}
 }
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important}
 }
-*, *::before, *::after { box-sizing: border-box; }
-html, body { overflow-x: clip; }
-html { scrollbar-color: var(--color-muted) var(--color-paper); scroll-padding-top: var(--space-3xl); }
-body { margin: 0; background: var(--color-paper); color: var(--color-ink); font-family: var(--font-body); font-size: var(--text-md); line-height: 1.55; -webkit-font-smoothing: antialiased; caret-color: var(--color-accent); }
-::selection { background: color-mix(in oklab, var(--color-accent) 22%, transparent); color: var(--color-ink); }
-:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
-a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.16em; }
-h1, h2, h3 { margin: 0; font-family: var(--font-display); font-weight: var(--display-weight, 700); font-synthesis: none; letter-spacing: var(--tracking-display); line-height: 1.05; overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
-h1 { max-width: 20ch; font-size: var(--text-display); } h2 { max-width: 30ch; font-size: var(--text-section); } h3 { max-width: 40ch; font-size: var(--text-title); line-height: 1.2; }
-.lead { font-size: var(--text-lead); line-height: 1.45; max-width: 52ch; }
-p { margin: 0; text-wrap: pretty; }
-p:not([class]) { max-width: 65ch; }
-img, video { max-width: 100%; height: auto; display: block; }
-svg { display: block; }
-[hidden] { display: none !important; }
-button, input, select, textarea { font: inherit; }
-.container { width: 100%; max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); box-sizing: border-box; }
-.num, .figure, td.num { font-variant-numeric: tabular-nums; }
-.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-@media (max-width: 60rem) { :root { --gutter: 24px; --section-gap-s: 80px; --section-gap: 96px; --section-gap-l: 120px; } }
-@media (max-width: 40rem) { :root { --gutter: 16px; --section-gap-s: 56px; --section-gap: 72px; --section-gap-l: 96px; --gap-columns: 16px; } }
-@media (prefers-reduced-motion: reduce) { *:not(.keep-motion), *:not(.keep-motion)::before, *:not(.keep-motion)::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
-
-
 .bar{color:var(--color-on-brand);background:repeating-linear-gradient(90deg,color-mix(in oklab,var(--color-gold) 9%,transparent) 0 2px,transparent 2px 56px),linear-gradient(135deg,var(--color-brand),var(--color-brand-2));border-bottom:4px solid var(--color-gold)}
 .bar select{color:var(--color-on-brand);background:color-mix(in oklab,var(--color-on-brand) 12%,transparent);border-color:color-mix(in oklab,var(--color-on-brand) 35%,transparent)}
 .bar select option{color:var(--color-ink);background:var(--color-paper-2)}
@@ -74,7 +42,8 @@ button, input, select, textarea { font: inherit; }
 main{padding-block:var(--space-md) var(--space-xl)}
 .stamps{display:flex;flex-wrap:wrap;gap:var(--space-2xs) var(--space-lg);margin:0 0 var(--space-md);font-size:var(--text-xs);color:var(--color-muted)}
 .stamps div{display:flex;gap:var(--space-xs);align-items:baseline}
-.stamps dt{color:var(--color-ink-2)}.stamps dd{margin:0;font-family:var(--font-outlier)}
+.stamps dt{color:var(--color-ink-2)}
+.stamps dd{margin:0;font-family:var(--font-outlier)}
 nav{display:flex;gap:var(--space-xs);margin-bottom:var(--space-md);border-bottom:var(--rule-hair) solid var(--color-rule);overflow-x:auto}
 nav button{min-height:40px;padding:0 var(--space-sm);border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:var(--color-muted);white-space:nowrap;text-transform:lowercase}
 nav button:hover{color:var(--color-ink);background:none}
@@ -95,7 +64,8 @@ input::placeholder{color:var(--color-muted)}
 .box h2{margin-bottom:var(--space-sm);text-transform:lowercase}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-xs) var(--space-sm);margin:var(--space-xs) 0}
 .m{font-size:var(--text-sm);color:var(--color-muted)}
-.g{color:var(--color-live)}.b{color:var(--color-error)}
+.g{color:var(--color-live)}
+.b{color:var(--color-error)}
 .figure{font-family:var(--font-outlier);font-variant-numeric:tabular-nums;font-size:var(--text-3xl);line-height:1.1}
 .split{display:grid;grid-template-columns:minmax(0,1fr) 14rem;gap:var(--gap-columns);align-items:start}
 .rail{position:sticky;top:var(--space-md)}
@@ -126,27 +96,39 @@ td.proj{color:var(--color-ink);cursor:help;text-decoration:underline dotted;text
 .chip{display:inline-block;min-width:44px;padding:1px var(--space-xs);font-family:var(--font-outlier);font-size:var(--text-xs);text-align:center;color:var(--color-ink-2);border:var(--rule-hair) solid var(--color-rule);border-radius:var(--radius-pill)}
 .t1{background:var(--color-accent);color:var(--color-accent-ink);border-color:var(--color-accent)}
 .t2{color:var(--color-accent);border-color:var(--color-accent)}
-.t3{background:var(--color-paper-3)}.t4{color:var(--color-muted)}.t5{color:var(--color-muted);border-color:transparent}
+.t3{background:var(--color-paper-3)}
+.t4{color:var(--color-muted)}
+.t5{color:var(--color-muted);border-color:transparent}
 .pos{display:inline-block;min-width:32px;margin-right:var(--space-xs);padding:0 var(--space-2xs);font-family:var(--font-outlier);font-size:var(--text-xs);text-align:center;color:var(--color-muted);border:var(--rule-hair) solid var(--color-rule-2);border-radius:var(--radius-pill)}
 .slot{display:inline-block;min-width:44px;margin-right:var(--space-xs);font-family:var(--font-outlier);font-size:var(--text-xs);color:var(--color-accent)}
 .inj{margin-left:var(--space-xs);font-family:var(--font-outlier);font-size:var(--text-xs);color:var(--color-error)}
 .st{padding:var(--space-3xs) var(--space-sm);font-size:var(--text-xs);border:var(--rule-hair) solid var(--color-rule-2);border-radius:var(--radius-pill);color:var(--color-muted)}
-.st.mine{color:var(--color-accent);border-color:var(--color-accent)}.st.free{color:var(--color-live);border-color:var(--color-live)}
+.st.mine{color:var(--color-accent);border-color:var(--color-accent)}
+.st.free{color:var(--color-live);border-color:var(--color-live)}
 .alert{border-color:var(--color-error)}
 table.mini{min-width:0}
 .sub{display:block;white-space:nowrap;font-size:var(--text-xs)}
 .skel i{display:block;height:20px;margin:var(--space-sm) 0;border-radius:var(--radius-card);background:linear-gradient(90deg,var(--color-paper-3),var(--color-rule),var(--color-paper-3));background-size:200% 100%;animation:sk 1.2s var(--ease-in-out) infinite}
-@keyframes sk{from{background-position:200% 0}to{background-position:-200% 0}}
+@keyframes sk{from{background-position:200% 0}
+to{background-position:-200% 0}
+}
 #tip{position:fixed;z-index:var(--z-tooltip);display:none;width:min(390px,92vw);padding:var(--space-sm) var(--space-md);font-size:var(--text-xs);line-height:1.4;color:var(--color-ink);background:var(--color-paper-3);border:var(--rule-hair) solid var(--color-rule-2);border-radius:var(--radius-card);pointer-events:none}
 #tip b{display:block;margin-bottom:var(--space-2xs);font-size:var(--text-sm);font-weight:500}
 #tip .tr{display:grid;grid-template-columns:1.5fr .7fr 1.1fr 1fr .6fr;gap:var(--space-xs);padding:var(--space-3xs) 0;border-bottom:var(--rule-hair) solid var(--color-rule)}
 #tip .tr span:not(:first-child){text-align:right;font-family:var(--font-outlier);font-variant-numeric:tabular-nums}
 #tip .tr2{display:grid;grid-template-columns:1fr auto;gap:var(--space-sm);padding:var(--space-3xs) 0;border-bottom:var(--rule-hair) solid var(--color-rule)}
 #tip .tr2 span:last-child{text-align:right;font-family:var(--font-outlier)}
-#tip .th{color:var(--color-muted)}#tip .tot{color:var(--color-accent);border-bottom:0}
+#tip .th{color:var(--color-muted)}
+#tip .tot{color:var(--color-accent);border-bottom:0}
 #tip .note{margin-top:var(--space-xs);color:var(--color-muted)}
-@media(max-width:60rem){.split{grid-template-columns:minmax(0,1fr)}.rail{position:static}}
-@media(max-width:40rem){table{min-width:680px}td:first-child,th:first-child{width:118px;min-width:118px;max-width:118px;white-space:normal;line-height:1.25}td:first-child .m{display:block}.slot{display:block;min-width:0;margin-bottom:var(--space-3xs)}}
+@media(max-width:60rem){.split{grid-template-columns:minmax(0,1fr)}
+.rail{position:static}
+}
+@media(max-width:40rem){table{min-width:680px}
+td:first-child,th:first-child{width:118px;min-width:118px;max-width:118px;white-space:normal;line-height:1.25}
+td:first-child .m{display:block}
+.slot{display:block;min-width:0;margin-bottom:var(--space-3xs)}
+}
 </style></head><body>
 <header class="bar"><div class="container bar-in"><h1>fantasy helper</h1><select id="lg" aria-label="League"></select><span class="wk" id="wk"></span></div></header>
 <main class="container">
@@ -162,6 +144,7 @@ let P={},leagues=[],cur=null,tab='lineup',mode='week',state={},pf=Object.assign(
 const save=()=>{try{localStorage.setItem('ffh',JSON.stringify(S))}catch(e){alert('Could not save: browser storage full.')}};
 const nk=s=>(s||'').toLowerCase().replace(/\b(jr|sr|ii|iii|iv)\b\.?/g,'').replace(/[^a-z ]/g,'').replace(/\s+/g,' ').trim();
 const j=async u=>{const r=await fetch(u);if(!r.ok)throw Error(r.status+' '+u);return r.json()};
+const none=(n,m)=>`<tr><td colspan="${n}" class="m">${m}</td></tr>`;
 const f1=x=>x==null?'–':x.toFixed(2);
 const fmt=t=>t?new Date(t).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'never';
 let Pk=null;const posOfName=k=>{if(!Pk){Pk={};for(const id in P)Pk[P[id].k]=Pk[P[id].k]||P[id].pos}return Pk[k]};
@@ -301,6 +284,9 @@ async function fetchFP(weekly){
 }
 
 /* ---------- sportsbook lines (The Odds API) ---------- */
+/* Team nickname (as nk() writes it) to Sleeper team code. Matches Odds API team names without relying on how Sleeper spells its defenses. */
+const nick=s=>nk(s).split(' ').pop();
+const TEAMS={'cardinals':'ARI','falcons':'ATL','ravens':'BAL','bills':'BUF','panthers':'CAR','bears':'CHI','bengals':'CIN','browns':'CLE','cowboys':'DAL','broncos':'DEN','lions':'DET','packers':'GB','texans':'HOU','colts':'IND','jaguars':'JAX','chiefs':'KC','raiders':'LV','chargers':'LAC','rams':'LAR','dolphins':'MIA','vikings':'MIN','patriots':'NE','saints':'NO','giants':'NYG','jets':'NYJ','eagles':'PHI','steelers':'PIT','ers':'SF','seahawks':'SEA','buccaneers':'TB','titans':'TEN','commanders':'WAS'};
 async function fetchLines(){
   const key=S.odds;if(!key)return alert('Add your Odds API key first.');
   const out=$('#oddsMsg');out.textContent='Loading games…';
@@ -309,14 +295,14 @@ async function fetchLines(){
     const ev=(await j(`${base}/events?apiKey=${key}`)).filter(e=>new Date(e.commence_time)<Date.now()+7*864e5);
     const mk='player_pass_yds,player_pass_tds,player_rush_yds,player_receptions,player_reception_yds,player_anytime_td';
     const map={player_pass_yds:'passYds',player_pass_tds:'passTds',player_rush_yds:'rushYds',player_receptions:'rec',player_reception_yds:'recYds'};
-    const acc={};let left='?';map.player_kicking_points='kickPts';
+    const acc={},warn=new Set();let left='?';map.player_kicking_points='kickPts';
     const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
     const imp=pr=>pr<0?-pr/(-pr+100):100/(pr+100);
     const add=(k,f,v)=>{const a=acc[k]=acc[k]||{};(a[f]=a[f]||[]).push(v)};
     const collect=markets=>Promise.all(ev.map(async e=>{
       const r=await fetch(`${base}/events/${e.id}/odds?apiKey=${key}&regions=us&markets=${markets}&oddsFormat=american`);
       left=r.headers.get('x-requests-remaining')??left;
-      if(!r.ok)return;const d=await r.json();
+      if(!r.ok){warn.add(markets.split(',')[0]+' HTTP '+r.status);return}const d=await r.json();
       for(const b of d.bookmakers||[])for(const m of b.markets){
         const f=map[m.key]||'atd',g={};
         for(const o of m.outcomes){const k=nk(o.description);if(!k)continue;const x=g[k]=g[k]||{};
@@ -326,34 +312,35 @@ async function fetchLines(){
           if(f=='atd'){if(x.y!=null)add(k,f,{p:x.n!=null?imp(x.y)/(imp(x.y)+imp(x.n)):imp(x.y),dv:x.n!=null})}
           else if(x.pt!=null&&x.o!=null)add(k,f,{pt:x.pt,p:x.u!=null?imp(x.o)/(imp(x.o)+imp(x.u)):imp(x.o)})}}
     }));
+    S.teamLines={};S.oddsSched={};
+    out.textContent='Loading team lines for defenses…';
+    try{
+      const r=await fetch(`${base}/odds?apiKey=${key}&regions=us&markets=spreads,totals&oddsFormat=american`);
+      left=r.headers.get('x-requests-remaining')??left;
+      if(!r.ok)warn.add('team lines HTTP '+r.status);else{const games=await r.json(),ab={...TEAMS};Object.values(P).forEach(p=>{if(p.pos=='DEF')ab[nick(p.n)]=p.t});
+        for(const g of games){if(new Date(g.commence_time)>Date.now()+7*864e5)continue;
+          const T=[],Sp=[];
+          for(const b of g.bookmakers||[])for(const m of b.markets){
+            if(m.key=='totals'){const o=m.outcomes.find(o=>o.name=='Over');if(o)T.push(o.point)}
+            else if(m.key=='spreads'){const o=m.outcomes.find(o=>o.name==g.home_team);if(o)Sp.push(o.point)}}
+          const h=ab[nick(g.home_team)],a=ab[nick(g.away_team)];if(!T.length||!Sp.length||!h||!a)continue;
+          const tot=avg(T),sp=avg(Sp),hi=(tot-sp)/2,ai=(tot+sp)/2;
+          S.oddsSched[h]={t:g.commence_time,opp:a,home:true};S.oddsSched[a]={t:g.commence_time,opp:h,home:false};
+          S.teamLines[h]={opp:a,imp:hi,oppImp:ai,total:tot,spread:sp,n:T.length};
+          S.teamLines[a]={opp:h,imp:ai,oppImp:hi,total:tot,spread:-sp,n:T.length}}}
+    }catch(e){warn.add('team lines: '+e.message)}
     await collect(mk);
     out.textContent='Loading kicker lines…';
-    try{await collect('player_kicking_points')}catch(e){}
+    try{await collect('player_kicking_points')}catch(e){warn.add('kickers: '+e.message)}
     S.lines={};
     for(const k in acc){const o={};for(const f in acc[k]){let L=acc[k][f];
       if(f=='atd'){const p=avg(L.map(x=>x.p));o[f]={p,n:L.length,dv:L.every(x=>x.dv),e:-Math.log(1-Math.min(.95,p))}}
       else{const c={};L.forEach(x=>c[x.pt]=(c[x.pt]||0)+1);const pt=+Object.keys(c).sort((x,y)=>c[y]-c[x])[0];
         L=L.filter(x=>x.pt==pt);o[f]=expect(f,pt,avg(L.map(x=>x.p)),L.length)}}
       S.lines[k]=o}
-    S.teamLines={};S.oddsSched={};
-    out.textContent='Loading team lines for defenses…';
-    try{
-      const r=await fetch(`${base}/odds?apiKey=${key}&regions=us&markets=spreads,totals&oddsFormat=american`);
-      left=r.headers.get('x-requests-remaining')??left;
-      if(r.ok){const games=await r.json(),ab={};Object.values(P).forEach(p=>{if(p.pos=='DEF')ab[nk(p.n)]=p.t});
-        for(const g of games){if(new Date(g.commence_time)>Date.now()+7*864e5)continue;
-          const T=[],Sp=[];
-          for(const b of g.bookmakers||[])for(const m of b.markets){
-            if(m.key=='totals'){const o=m.outcomes.find(o=>o.name=='Over');if(o)T.push(o.point)}
-            else if(m.key=='spreads'){const o=m.outcomes.find(o=>o.name==g.home_team);if(o)Sp.push(o.point)}}
-          const h=ab[nk(g.home_team)],a=ab[nk(g.away_team)];if(!T.length||!Sp.length||!h||!a)continue;
-          const tot=avg(T),sp=avg(Sp),hi=(tot-sp)/2,ai=(tot+sp)/2;
-          S.oddsSched[h]={t:g.commence_time,opp:a,home:true};S.oddsSched[a]={t:g.commence_time,opp:h,home:false};
-          S.teamLines[h]={opp:a,imp:hi,oppImp:ai,total:tot,spread:sp,n:T.length};
-          S.teamLines[a]={opp:h,imp:ai,oppImp:hi,total:tot,spread:-sp,n:T.length}}}
-    }catch(e){}
     S.upd.lines=new Date().toISOString();S.oddsLeft=left;save();auto();
-    out.textContent=`Loaded lines for ${Object.keys(S.lines).length} players from ${ev.length} games. Credits left: ${left}`;
+    const nK=Object.keys(S.lines).filter(k=>posOfName(k)=='K').length,nD=Object.keys(S.teamLines).length;
+    out.textContent=`Loaded lines for ${Object.keys(S.lines).length} players (${nK} kickers) and ${nD} defenses from ${ev.length} games. Credits left: ${left}`+(warn.size?'. Problems: '+[...warn].join('; '):'')+(nK?'':'. No kicker lines yet: sportsbooks usually post them late in the week')+(nD?'':'. No defense lines: team lines were not matched');
   }catch(e){out.textContent='Error: '+e.message+' (check your key)'}
 }
 
@@ -483,7 +470,7 @@ function vPick(){
   <button class="tog ${w?'':'on'}" onclick="mode='ros';render()">Rest of season</button></div>
   <h2>${w?'Best pickups for this week':'Best pickups for rest of season'}</h2><p class="m">${waiverTxt(cur)}</p>
   <table><thead><tr>${head(false,w)}<th class="n">Lineup gain</th><th class="n" title="Adds across all Sleeper leagues in the last 24 hours">Trending adds</th><th>Drop</th></tr></thead><tbody>
-  ${cand.slice(0,15).map(c=>`<tr><td>${pname(c.id)}</td>${cells(c.id,w)}<td class="n g">+${f1(c.gain)}</td><td class="n">${trend[c.id]?trend[c.id].toLocaleString():'–'}</td><td>${dropTxt(c)}</td></tr>`).join('')||'<tr><td colspan="12" class="m">No upgrades found. Load rankings or lines on the Setup tab.</td></tr>'}</tbody></table>
+  ${cand.slice(0,15).map(c=>`<tr><td>${pname(c.id)}</td>${cells(c.id,w)}<td class="n g">+${f1(c.gain)}</td><td class="n">${trend[c.id]?trend[c.id].toLocaleString():'–'}</td><td>${dropTxt(c)}</td></tr>`).join('')||none(12,'No upgrades found. Load rankings or lines on the Setup tab.')}</tbody></table>
   <p class="m">Gain = change in your best starting lineup if you add the player. ${w?'':'Rest of season uses average ranking converted to points per game, so values are estimates.'}</p></div>`}
 
 function vPlayers(w){
@@ -498,7 +485,7 @@ function vPlayers(w){
   <span class="m">Show:</span>${tog('mine','Mine')}${tog('free','Available')}${tog('taken','Taken')}
   ${pf.sort.k!='default'?'<button onclick="pf.sort={k:\'default\',d:1};S.pf=pf;save();render()">Reset sort</button>':''}</div>
   <p class="m">${w?'This week. "Proj (lines)" is scored with '+cur.name+'; FP and FF projections are in the format they exported.':'Rest-of-season rankings and projected totals, as exported by each site.'} Showing ${ids.length} of ${total}. Click a column to sort. Ranks are position ranks (WR3 is the third-best WR), so filter to one position when sorting by rank.</p>
-  <table><thead><tr>${head(true,w)}<th>Status</th></tr></thead><tbody>${ids.map(id=>`<tr><td>${pname(id)}</td>${cells(id,w)}<td>${stPill(id)}</td></tr>`).join('')||'<tr><td colspan="12" class="m">No players match. Check the filters or load rankings on the Setup tab.</td></tr>'}</tbody></table></div>`}
+  <table><thead><tr>${head(true,w)}<th>Status</th></tr></thead><tbody>${ids.map(id=>`<tr><td>${pname(id)}</td>${cells(id,w)}<td>${stPill(id)}</td></tr>`).join('')||none(12,'No players match. Check the filters or load rankings on the Setup tab.')}</tbody></table></div>`}
 
 function vSetup(){
   const used=S.fpCalls&&S.fpCalls.d==new Date().toISOString().slice(0,10)?S.fpCalls.n:0;
@@ -657,7 +644,7 @@ function vAll(){
     <p class="m">${waiverTxt(lg)}</p>
     <p class="m">${(n=>n?n+' lineup change'+(n>1?'s':'')+' suggested':'Lineup matches the suggestion')(lineupMoves(lg).length)}</p>
     ${inj.length?`<p class="b">Injury watch: ${inj.map(id=>P[id].n+' ('+(P[id].inj||'bye')+')').join(', ')}</p>`:'<p class="m">No injury flags on your roster.</p>'}
-    <table class="mini"><thead><tr><th>Top pickups</th><th class="n">Gain</th><th>Drop</th></tr></thead><tbody>${top.map(c=>`<tr><td>${pname(c.id)}</td><td class="n g">+${f1(c.gain)}</td><td>${dropTxt(c)}</td></tr>`).join('')||'<tr><td colspan="3" class="m">No upgrades found.</td></tr>'}</tbody></table>
+    <table class="mini"><thead><tr><th>Top pickups</th><th class="n">Gain</th><th>Drop</th></tr></thead><tbody>${top.map(c=>`<tr><td>${pname(c.id)}</td><td class="n g">+${f1(c.gain)}</td><td>${dropTxt(c)}</td></tr>`).join('')||none(3,'No upgrades found.')}</tbody></table>
     <p><button onclick="cur=leagues[${i}];$('#lg').value=${i};tab='lineup';render()">Open league</button></p></div>`})).join('')+`</div>`}
 
 /* ---------- trades ---------- */
@@ -675,7 +662,7 @@ function vTrade(){
   if(!cur)return NOLG;const t=tr[cur.id];
   return`<div class="box"><h2>Trade ideas</h2><p class="m">One-for-one swaps that raise both lineups, using rest-of-season values from the rankings (estimated points per week). These are not trade-market values, so use them to start a conversation.</p>
   <div class="row"><button class="pri" onclick="runTrades()">Find trades</button>${t?`<span class="m">${t.length} ideas</span>`:''}</div>
-  ${t?`<table class="mini"><thead><tr><th>Partner</th><th>You give</th><th>You get</th><th class="n">Your gain</th><th class="n">Their gain</th></tr></thead><tbody>${t.map(x=>`<tr><td>${x.t.name}</td><td>${pname(x.a)}</td><td>${pname(x.b)}</td><td class="n g">+${f1(x.g1)}</td><td class="n">+${f1(x.g2)}</td></tr>`).join('')||'<tr><td colspan="5" class="m">No swaps found that help both teams.</td></tr>'}</tbody></table>`:''}</div>`}
+  ${t?`<table class="mini"><thead><tr><th>Partner</th><th>You give</th><th>You get</th><th class="n">Your gain</th><th class="n">Their gain</th></tr></thead><tbody>${t.map(x=>`<tr><td>${x.t.name}</td><td>${pname(x.a)}</td><td>${pname(x.b)}</td><td class="n g">+${f1(x.g1)}</td><td class="n">+${f1(x.g2)}</td></tr>`).join('')||none(5,'No swaps found that help both teams.')}</tbody></table>`:''}</div>`}
 
 /* ---------- draft ---------- */
 async function loadDraft(lg,quiet){
@@ -708,7 +695,7 @@ function vDraft(){
   const mineP=[...new Set([...cur.mine,...picks.filter(p=>p.roster_id==cur.rid).map(p=>p.player_id)])].filter(id=>P[id]),have=ps.map(q=>[q,mineP.filter(id=>P[id].pos==q).length]).filter(a=>a[1]);
   return`<div class="split"><div class="box"><div class="row"><select aria-label="Position" onchange="pf.pos=this.value;S.pf=pf;save();render()">${['ALL',...ps].map(q=>`<option ${q==pf.pos?'selected':''}>${q}</option>`).join('')}</select>
   <button onclick="loadDraft(cur)">Refresh draft</button><span class="m">${d.status==='drafting'?'Updates every 15 seconds. ':''}Using ${dw==='D'?'your draft rankings':'rest-of-season rankings (upload draft rankings on Setup)'}. Value over replacement compares each player with the last starter at his position in your league.</span></div>
-  <table><thead><tr>${head(false,dw)}<th class="n">Value over replacement</th><th class="n">Bye</th></tr></thead><tbody>${ids.map(id=>`<tr><td>${pname(id)}</td>${cells(id,dw)}<td class="n g">${f1(vor(id))}</td><td class="n">${S.bye?.[P[id].k]||'–'}</td></tr>`).join('')||'<tr><td colspan="12" class="m">No ranked players left. Load rest-of-season rankings on the Setup tab.</td></tr>'}</tbody></table></div>
+  <table><thead><tr>${head(false,dw)}<th class="n">Value over replacement</th><th class="n">Bye</th></tr></thead><tbody>${ids.map(id=>`<tr><td>${pname(id)}</td>${cells(id,dw)}<td class="n g">${f1(vor(id))}</td><td class="n">${S.bye?.[P[id].k]||'–'}</td></tr>`).join('')||none(12,'No ranked players left. Load rest-of-season rankings on the Setup tab.')}</tbody></table></div>
   <aside class="rail"><div class="box"><h2>Draft status</h2><p class="m">${d.status.replace('_',' ')}, ${picks.length} of ${n*rounds} picks made</p>
   <p class="figure">${away===0?'On the clock':next?'#'+next:'–'}</p><p class="m">${!slot?'Draft order is not set yet.':next?`Your next pick: round ${Math.ceil(next/n)}${away?`, ${away} pick${away>1?'s':''} away`:''}`:'Your picks are done.'}</p>
   ${runs.length?`<p class="b">${runs.map(r=>r[0]+' run: '+r[1]+' of the last 6 picks').join('; ')}</p>`:''}
